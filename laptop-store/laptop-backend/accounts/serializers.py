@@ -2,6 +2,7 @@
 from django.contrib.auth.models import Group, User
 from django.db import transaction
 from rest_framework import serializers
+from .models import Brand, Category, ProductModel, Product
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -36,15 +37,37 @@ class ProfileSerializer(serializers.ModelSerializer):
         fields = ["id", "username", "email", "first_name", "last_name"]
         read_only_fields = ["id", "username"]
 
-class ProfileSerializer(serializers.ModelSerializer):
+
+class BrandSerializer(serializers.ModelSerializer):
     class Meta:
-        model = User
+        model = Brand
+        fields = ["id", "name", "is_active"]
+
+
+class CategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Category
+        fields = ["id", "name", "is_active"]
+
+
+class ProductModelSerializer(serializers.ModelSerializer):
+    brand_name = serializers.CharField(source="brand.name", read_only=True)
+    category_name = serializers.CharField(source="category.name", read_only=True)
+    variants_count = serializers.IntegerField(source="variants.count", read_only=True)
+
+    class Meta:
+        model = ProductModel
         fields = [
-            "id",
-            "username",
-            "email",
-            "first_name",
-            "last_name",
+            "id", "name", "brand", "brand_name", "category", "category_name",
+            "description", "image_url", "is_active", "created_at", "updated_at",
+            "variants_count",
         ]
-        read_only_fields = ["id", "username"]
+
+
+class ProductSerializer(serializers.ModelSerializer):
+    model_name = serializers.CharField(source="model.name", read_only=True)
+
+    class Meta:
+        model = Product
+        fields = ["id", "model", "model_name", "sku", "name", "price", "stock", "is_active", "updated_at"]
 

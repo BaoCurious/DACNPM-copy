@@ -181,6 +181,9 @@ window.LaptopStore.App = class App extends window.LaptopStore.OrderController {
     document.querySelector("#profile-form").addEventListener("submit", this.saveProfile.bind(this));
     document.querySelector("#password-form").addEventListener("submit", this.changePassword.bind(this));
     document.querySelector("#logout-button").addEventListener("click", this.logout.bind(this));
+    document.querySelector("#open-admin-button").addEventListener("click", () => {
+      location.href = "./admin.html";
+    });
     document.querySelector("#view-orders-button").addEventListener("click", this.openOrders.bind(this));
     document.querySelector("#checkout-form").addEventListener("submit", this.submitOrder.bind(this));
     document.querySelector("#orders-content").addEventListener("click", (event) => {

@@ -69,6 +69,8 @@ window.LaptopStore.AccountController = class extends window.LaptopStore.CartCont
       document.querySelector("#profile-last-name").value = this.state.profile.last_name || "";
       document.querySelector("#profile-email").value = this.state.profile.email || "";
       document.querySelector("#account-button").setAttribute("aria-label", `Tài khoản ${this.state.profile.username || ""}`);
+      const adminButton = document.querySelector("#open-admin-button");
+      adminButton.hidden = !["Admin", "Employee"].includes(this.state.profile.role);
     } catch (error) {
       if (error.message.includes("401") || error.message.toLocaleLowerCase("vi").includes("token")) {
         this.clearSession();
