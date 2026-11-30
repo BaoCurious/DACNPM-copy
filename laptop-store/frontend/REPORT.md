@@ -68,8 +68,13 @@ Các endpoint giỏ hàng và đơn hàng cũng chưa được khai báo trong b
 
 ## 4. Thành phần mã nguồn
 
-- `index.html`: khung trang khách hàng, trạng thái danh mục/danh sách và hộp thoại tài khoản, giỏ hàng, đặt hàng, đơn hàng.
-- `config.js`: URL gốc API mặc định; chỉnh file này để trỏ tới backend đang chạy.
+- `index.html` và `admin.html`: entry points cho Vite; giao diện cũ được giữ trong các template HTML và được mount trong React.
+- `src/main.jsx` / `src/admin.jsx`: khởi tạo các ứng dụng React cho cửa hàng và quản trị.
+- `src/StorefrontApp.jsx` / `src/AdminApp.jsx`: component React cho từng giao diện.
+- `src/LegacyPage.jsx`: component tương thích để mount giao diện hiện có và nạp runtime sau khi DOM sẵn sàng.
+- `src/storefront-runtime.js` / `src/admin-runtime.js`: nạp các controller hiện tại theo thứ tự phụ thuộc.
+- `vite.config.js`: cấu hình build hai trang.
+- `VITE_API_BASE_URL`: URL backend; mặc định là `http://127.0.0.1:8000`.
 - `styles.css`: hệ thống kiểu dáng và breakpoint responsive.
 - `product-service.js`: tập trung gọi API danh sách/chi tiết, chuẩn hóa dữ liệu sản phẩm và lỗi API.
 - `core.js`: trạng thái dùng chung, tiện ích giao diện và API client cho tài khoản/giỏ hàng/đơn hàng.
@@ -80,6 +85,6 @@ Các endpoint giỏ hàng và đơn hàng cũng chưa được khai báo trong b
 - `order-controller.js`: checkout COD và lịch sử/chi tiết đơn hàng.
 - `app.js`: lớp khởi tạo ứng dụng và gắn các sự kiện giao diện.
 
-Các controller được tổ chức theo lớp kế thừa từ `LaptopStore.Core`; script được nạp theo thứ tự trong `index.html` để tương thích khi mở trực tiếp bằng `file://`.
+Các controller được tổ chức theo lớp kế thừa từ `LaptopStore.Core`; chúng tiếp tục quản lý các luồng hiện hữu trong giai đoạn chuyển sang React để tránh thay đổi hợp đồng API và hành vi. Giao diện cần chạy qua Vite, không mở trực tiếp bằng `file://`.
 
-Mở [index.html](./index.html) để xem giao diện. Khi chạy với backend khác origin, cần cấu hình CORS và đặt API base/endpoint đúng với dịch vụ triển khai.
+Chạy `npm install` rồi `npm run dev` trong thư mục `frontend`; mở `http://localhost:5173/` cho cửa hàng hoặc `http://localhost:5173/admin.html` cho trang quản trị. Có thể đặt `VITE_API_BASE_URL` trong `.env.local` nếu backend chạy ở địa chỉ khác. Khi chạy khác origin, cần cấu hình CORS phù hợp ở Django.

@@ -16,17 +16,11 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./styles.css" />
-    <script src="./config.js" defer></script>
-    <script src="./product-service.js" defer></script>
-    <script src="./core.js" defer></script>
-    <script src="./router.js" defer></script>
-    <script src="./catalog-controller.js" defer></script>
-    <script src="./cart-controller.js" defer></script>
-    <script src="./account-controller.js" defer></script>
-    <script src="./order-controller.js" defer></script>
-    <script src="./app.js" defer></script>
+    <script type="module" src="/src/main.jsx"></script>
   </head>
   <body>
+    <div id="root"></div>
+    <template id="storefront-template">
     <div class="announcement">
       <span class="announcement__sparkle" aria-hidden="true">✦</span>
       LaptopStore · Tìm laptop phù hợp với nhu cầu của bạn
@@ -231,5 +225,6 @@
     </section>
 
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    </template>
   </body>
 </html>
