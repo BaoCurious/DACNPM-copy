@@ -38,9 +38,9 @@ window.LaptopStore.CatalogController = class extends window.LaptopStore.Router {
         <a class="product-image-wrap" href="/laptops/${encodeURIComponent(product.id)}" data-product="${this.escapeHtml(product.id)}" aria-label="Xem ${this.escapeHtml(product.name)}">
           ${this.renderImage(cardImage, product.name)}
         </a>
+        <a class="product-name" href="/laptops/${encodeURIComponent(product.id)}" data-product="${this.escapeHtml(product.id)}">${this.escapeHtml(product.name)}</a>
         <div class="product-card__body">
           ${product.brand ? `<span class="product-brand">${this.escapeHtml(product.brand)}</span>` : ""}
-          <a class="product-name" href="/laptops/${encodeURIComponent(product.id)}" data-product="${this.escapeHtml(product.id)}">${this.escapeHtml(product.name)}</a>
           <div class="product-specs">${specs}</div>
           <div class="product-price-row"><div>${price}${originalPrice}</div>
             ${available && Number.isFinite(product.price) ? `<button class="add-cart-button" data-add-cart="${this.escapeHtml(product.id)}" aria-label="Thêm ${this.escapeHtml(product.name)} vào giỏ">+</button>` : ""}
