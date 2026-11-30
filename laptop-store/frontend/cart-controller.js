@@ -47,7 +47,11 @@ window.LaptopStore.CartController = class extends window.LaptopStore.CatalogCont
 
   renderCart() {
     const quantity = this.cartCount();
-    document.querySelector("#cart-count").textContent = quantity;
+    if (this.onCartCount) this.onCartCount(quantity);
+    else {
+      const count = document.querySelector("#cart-count");
+      if (count) count.textContent = quantity;
+    }
     document.querySelector("#drawer-cart-count").textContent = `(${quantity})`;
     document.querySelector("#cart-loading").hidden = !this.state.cartLoading;
     const items = document.querySelector("#cart-items");
@@ -114,8 +118,10 @@ window.LaptopStore.CartController = class extends window.LaptopStore.CatalogCont
       }
       await this.loadCart();
       this.showToast("Đã thêm sản phẩm vào giỏ.", "success");
+      return true;
     } catch (error) {
       this.showToast(error.message, "error");
+      return false;
     } finally {
       if (button && button.isConnected) this.setBusy(button, false);
     }

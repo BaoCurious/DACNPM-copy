@@ -34,6 +34,7 @@ window.LaptopStore.AccountController = class extends window.LaptopStore.CartCont
       body: JSON.stringify({ items: this.state.guestCart })
     });
     this.storeGuestCart([]);
+    this.onCartCount?.(0);
   }
 
   setAccountMode(mode) {
@@ -68,7 +69,8 @@ window.LaptopStore.AccountController = class extends window.LaptopStore.CartCont
       document.querySelector("#profile-first-name").value = this.state.profile.first_name || "";
       document.querySelector("#profile-last-name").value = this.state.profile.last_name || "";
       document.querySelector("#profile-email").value = this.state.profile.email || "";
-      document.querySelector("#account-button").setAttribute("aria-label", `Tài khoản ${this.state.profile.username || ""}`);
+      if (this.onSessionChange) this.onSessionChange(this.state.profile);
+      else document.querySelector("#account-button")?.setAttribute("aria-label", `Tài khoản ${this.state.profile.username || ""}`);
       const adminButton = document.querySelector("#open-admin-button");
       adminButton.hidden = !["Admin", "Employee"].includes(this.state.profile.role);
     } catch (error) {
@@ -85,11 +87,14 @@ window.LaptopStore.AccountController = class extends window.LaptopStore.CartCont
     this.state.token = null;
     this.state.refresh = null;
     this.state.profile = null;
+    this.onSessionChange?.(null);
+    this.onCartCount?.(0);
     sessionStorage.removeItem("laptopstore-access");
     sessionStorage.removeItem("laptopstore-refresh");
     document.querySelector("#account-form").hidden = false;
     document.querySelector("#account-tabs").hidden = false;
     document.querySelector("#account-profile").hidden = true;
+    this.setAccountMode("login");
   }
 
   openAccount() {
@@ -167,6 +172,7 @@ window.LaptopStore.AccountController = class extends window.LaptopStore.CartCont
       this.clearSession();
       this.state.cartItems = [];
       this.state.cartTotal = null;
+      this.renderCart();
       this.showToast("Đã đăng xuất.", "success");
       this.closeDialog("#account-modal");
     } catch (error) {

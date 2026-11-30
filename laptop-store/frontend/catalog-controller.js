@@ -1,3 +1,5 @@
+import { navigateLegacy } from "./src/routes/legacyNavigation.js";
+
 window.LaptopStore = window.LaptopStore || {};
 
 window.LaptopStore.CatalogController = class extends window.LaptopStore.Router {
@@ -214,7 +216,7 @@ window.LaptopStore.CatalogController = class extends window.LaptopStore.Router {
     this.state.detailController = new AbortController();
     if (options.pushRoute) {
       const url = location.protocol === "file:" ? `${location.pathname}?page=detail&id=${encodeURIComponent(id)}` : `/laptops/${encodeURIComponent(id)}`;
-      history.pushState({}, "", url);
+      navigateLegacy(url);
     }
     try {
       const product = await this.services.getProduct(id, { signal: this.state.detailController.signal });

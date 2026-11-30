@@ -1,3 +1,5 @@
+import { navigateLegacy } from "./src/routes/legacyNavigation.js";
+
 window.LaptopStore = window.LaptopStore || {};
 
 window.LaptopStore.Router = class extends window.LaptopStore.Core {
@@ -25,8 +27,7 @@ window.LaptopStore.Router = class extends window.LaptopStore.Core {
 
   navigate(route, query = "", options = {}) {
     const url = this.routeUrl(route, query);
-    if (options.replace) history.replaceState({}, "", url);
-    else history.pushState({}, "", url);
+    navigateLegacy(url, { replace: Boolean(options.replace) });
     this.applyRoute();
     if (options.scroll !== false) {
       const target = route === "home" ? "#home" : "#products";

@@ -1,3 +1,5 @@
+import { navigateLegacy } from "./src/routes/legacyNavigation.js";
+
 window.LaptopStore.App = class App extends window.LaptopStore.OrderController {
   bindEvents() {
     let searchTimer;
@@ -182,7 +184,7 @@ window.LaptopStore.App = class App extends window.LaptopStore.OrderController {
     document.querySelector("#password-form").addEventListener("submit", this.changePassword.bind(this));
     document.querySelector("#logout-button").addEventListener("click", this.logout.bind(this));
     document.querySelector("#open-admin-button").addEventListener("click", () => {
-      location.href = "./admin.html";
+      location.href = "/admin.html";
     });
     document.querySelector("#view-orders-button").addEventListener("click", this.openOrders.bind(this));
     document.querySelector("#checkout-form").addEventListener("submit", this.submitOrder.bind(this));
@@ -198,7 +200,7 @@ window.LaptopStore.App = class App extends window.LaptopStore.OrderController {
     document.querySelectorAll("[data-close-modal]").forEach((button) => button.addEventListener("click", () => {
       this.closeDialog("#product-modal");
       if (this.currentRoute() === "detail") {
-        history.pushState({}, "", this.routeUrl("laptops"));
+        navigateLegacy(this.routeUrl("laptops"));
         this.applyRoute();
       }
     }));
