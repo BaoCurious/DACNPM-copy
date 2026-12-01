@@ -6,6 +6,12 @@ import LaptopList from "../pages/customer/LaptopList.jsx";
 import SearchResult from "../pages/customer/SearchResult.jsx";
 import ProductDetail from "../pages/customer/ProductDetail.jsx";
 import NotFound from "../pages/customer/NotFound.jsx";
+import Login from "../pages/customer/Login.jsx";
+import Register from "../pages/customer/Register.jsx";
+import Profile from "../pages/customer/Profile.jsx";
+import ProtectedRoute from "./ProtectedRoute.jsx";
+import PermissionRoute from "./PermissionRoute.jsx";
+import { STAFF_ROLES } from "../utils/permissions.js";
 function LegacyAdminRedirect() {
   useEffect(() => { window.location.replace("/admin.html"); }, []);
   return <p role="status">Đang mở trang quản trị…</p>;
@@ -18,8 +24,13 @@ export default function AppRoutes() {
       <Route path="laptops" element={<LaptopList/>}/>
       <Route path="search" element={<SearchResult/>}/>
       <Route path="laptops/:id" element={<ProductDetail/>}/>
+      <Route path="login" element={<Login/>}/>
+      <Route path="register" element={<Register/>}/>
+      <Route element={<ProtectedRoute/>}>
+        <Route path="profile" element={<Profile/>}/>
+      </Route>
       <Route path="*" element={<NotFound/>}/>
     </Route>
-    <Route path="/admin" element={<LegacyAdminRedirect/>}/>
+    <Route path="/admin" element={<PermissionRoute roles={STAFF_ROLES}><LegacyAdminRedirect/></PermissionRoute>}/>
   </Routes>;
 }

@@ -33,40 +33,6 @@
       <div class="cart-summary" id="cart-summary" hidden><div class="cart-total"><span>Tạm tính</span><strong id="cart-total"></strong></div><p>Thành tiền được tính theo dữ liệu máy chủ.</p><button class="button button--outline clear-cart-button" id="clear-cart-button">Xóa toàn bộ giỏ</button><button class="button button--primary checkout-button" id="checkout-button">Tiến hành đặt hàng <span>→</span></button></div>
     </aside>
 
-    <section class="account-modal" id="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title" hidden>
-      <button class="close-button modal-close" data-close-account aria-label="Đóng tài khoản">×</button>
-      <div class="account-modal__art"><span class="account-logo">L</span><span class="account-art-spark">✳</span><p>Một tài khoản nhỏ,<br />thật nhiều điều hay.</p></div>
-      <div class="account-modal__main">
-        <div class="account-heading"><span class="section-kicker">TÀI KHOẢN LAPTOPSTORE</span><h2 id="account-title">Xin chào bạn <span>!</span></h2><p id="account-subtitle">Đăng nhập để tiếp tục.</p></div>
-        <div class="account-tabs" id="account-tabs"><button class="account-tab account-tab--active" data-account-mode="login">Đăng nhập</button><button class="account-tab" data-account-mode="register">Tạo tài khoản</button></div>
-        <form class="account-form" id="account-form">
-          <label for="account-username">Tên đăng nhập</label><input id="account-username" name="username" autocomplete="username" required placeholder="Ví dụ: linhnguyen" />
-          <div id="email-field" hidden><label for="account-email">Email</label><input id="account-email" name="email" type="email" autocomplete="email" placeholder="ban@gmail.com" /></div>
-          <label for="account-password">Mật khẩu</label><input id="account-password" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Ít nhất 8 ký tự" />
-          <p class="form-message" id="account-message" aria-live="polite"></p>
-          <button class="button button--primary account-submit" type="submit">Đăng nhập <span>→</span></button>
-        </form>
-        <section class="account-profile" id="account-profile" hidden>
-          <form id="profile-form" class="account-form">
-            <label for="profile-first-name">Tên</label><input id="profile-first-name" name="first_name" autocomplete="given-name" />
-            <label for="profile-last-name">Họ</label><input id="profile-last-name" name="last_name" autocomplete="family-name" />
-            <label for="profile-email">Email</label><input id="profile-email" name="email" type="email" autocomplete="email" />
-            <p class="form-message" id="profile-message" aria-live="polite"></p>
-            <button class="button button--primary" type="submit">Lưu hồ sơ</button>
-          </form>
-          <form id="password-form" class="account-form password-form">
-            <strong>Đổi mật khẩu</strong>
-            <label for="old-password">Mật khẩu hiện tại</label><input id="old-password" name="old_password" type="password" autocomplete="current-password" required />
-            <label for="new-password">Mật khẩu mới</label><input id="new-password" name="new_password" type="password" autocomplete="new-password" minlength="8" required />
-            <p class="form-message" id="password-message" aria-live="polite"></p>
-            <button class="button button--outline" type="submit">Cập nhật mật khẩu</button>
-          </form>
-          <div class="account-links"><button class="button button--outline" id="view-orders-button">Lịch sử đơn hàng</button><button class="button button--outline" id="open-admin-button" hidden>Mở trang quản trị</button><button class="button button--outline" id="logout-button">Đăng xuất</button></div>
-        </section>
-        <p class="account-api-note">Thao tác tài khoản được xác nhận bởi máy chủ.</p>
-      </div>
-    </section>
-
     <section class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
       <button class="close-button modal-close" data-close-checkout aria-label="Đóng đặt hàng">×</button>
       <div class="account-heading"><span class="section-kicker">THÔNG TIN GIAO HÀNG</span><h2 id="checkout-title">Đặt hàng COD</h2><p>Kiểm tra kỹ thông tin trước khi gửi đơn.</p></div>

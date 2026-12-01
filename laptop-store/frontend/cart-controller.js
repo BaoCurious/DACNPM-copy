@@ -67,8 +67,8 @@ window.LaptopStore.CartController = class extends window.LaptopStore.CatalogCont
       </div>`;
     }).join("");
     this.setImageFallbacks(items);
-    document.querySelector("#cart-empty").hidden = items.length > 0 || this.state.cartLoading;
-    document.querySelector("#cart-summary").hidden = items.length === 0 || this.state.cartTotal === null;
+    document.querySelector("#cart-empty").hidden = this.state.cartItems.length > 0 || this.state.cartLoading;
+    document.querySelector("#cart-summary").hidden = this.state.cartItems.length === 0 || this.state.cartTotal === null;
     document.querySelector("#cart-total").textContent = this.state.cartTotal === null ? "" : this.formatPrice(this.state.cartTotal);
   }
 

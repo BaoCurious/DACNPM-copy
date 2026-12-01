@@ -2,8 +2,10 @@ import { useEffect, useRef } from "react";
 import { getApiBase } from "../config/env.js";
 
 // React chỉ sở hữu host; các controller cũ sở hữu nội dung bên trong.
-export default function LegacyPanels({ onReady, onError, onCartCount, onSessionChange }) {
+export default function LegacyPanels({ onReady, onError, onCartCount, onAccountRequired }) {
   const hostRef = useRef(null);
+  const accountCallback = useRef(onAccountRequired);
+  useEffect(() => { accountCallback.current = onAccountRequired; }, [onAccountRequired]);
   useEffect(() => {
     let active = true;
     let controller;
@@ -18,7 +20,7 @@ export default function LegacyPanels({ onReady, onError, onCartCount, onSessionC
         if (!active) return;
         controller = createPanelsController(hostRef.current, {
           onCartCount: count => { if (active) onCartCount(count); },
-          onSessionChange: profile => { if (active) onSessionChange(profile); }
+          onAccountRequired: message => { if (active) accountCallback.current(message); }
         });
         controller.start();
         onReady(controller);
@@ -28,6 +30,6 @@ export default function LegacyPanels({ onReady, onError, onCartCount, onSessionC
     }
     boot();
     return () => { active = false; controller?.dispose(); };
-  }, [onReady, onError, onCartCount, onSessionChange]);
+  }, [onReady, onError, onCartCount]);
   return <div ref={hostRef} />;
 }

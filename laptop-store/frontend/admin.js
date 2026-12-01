@@ -1,7 +1,12 @@
+import api, { getApiErrorMessage } from "./src/services/api.js";
+import { session } from "./src/services/session.js";
+import { getProfile, revokeSession } from "./src/services/authService.js";
+import { hasRole, STAFF_ROLES } from "./src/utils/permissions.js";
+
 (function () {
-  const base = window.LAPTOPIA_API_BASE || "http://127.0.0.1:8000";
-  const token = sessionStorage.getItem("laptopstore-access");
-  const refresh = sessionStorage.getItem("laptopstore-refresh");
+  session.subscribe(reason => {
+    if (reason === "expired") location.replace("/login");
+  });
 
   function toast(message, type = "") {
     const node = document.createElement("div");
@@ -12,12 +17,12 @@
   }
 
   async function request(path, options = {}) {
-    const headers = { ...(options.body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) };
-    const response = await fetch(`${base}${path}`, { ...options, headers });
-    let payload = null;
-    try { payload = await response.json(); } catch (_) {}
-    if (!response.ok) throw new Error(payload?.error || payload?.detail || `Máy chủ trả về lỗi ${response.status}.`);
-    return payload;
+    try {
+      const response = await api.request({ url: path, method: options.method || "GET", data: options.body ? JSON.parse(options.body) : undefined });
+      return response.data;
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error));
+    }
   }
 
   function escapeHtml(value) {
@@ -34,13 +39,6 @@
   }
   function closeModal() { document.querySelector("#admin-modal").hidden = true; }
   function statusPill(active) { return `<span class="status-pill ${active ? "" : "off"}">${active ? "Đang hoạt động" : "Ngừng hoạt động"}</span>`; }
-
-  async function loadProfile() {
-    if (!token) throw new Error("Vui lòng đăng nhập tài khoản quản trị.");
-    const profile = await request("/api/accounts/profile/");
-    if (profile.role !== "Admin" && profile.role !== "Employee") throw new Error("Tài khoản không có quyền truy cập khu vực quản trị.");
-    document.querySelector("#admin-user-name").textContent = profile.first_name || profile.username;
-  }
 
   async function loadDashboard() {
     const data = await request("/api/accounts/admin/dashboard/");
@@ -187,10 +185,11 @@
 
   document.querySelectorAll("[data-admin-page]").forEach(button => button.addEventListener("click", () => switchPage(button.dataset.adminPage)));
   document.querySelectorAll("[data-close-admin-modal]").forEach(button => button.addEventListener("click", closeModal));
-  document.querySelector("#admin-logout").addEventListener("click", async () => {
-    if (refresh) { try { await request("/api/accounts/logout/", { method:"POST", body:JSON.stringify({ refresh }) }); } catch (_) {} }
-    sessionStorage.removeItem("laptopstore-access"); sessionStorage.removeItem("laptopstore-refresh");
-    location.href = "./index.html";
+  document.querySelector("#admin-logout").addEventListener("click", async event => {
+    event.currentTarget.disabled = true;
+    try { await revokeSession(); }
+    catch { window.alert("Đã đăng xuất trên trình duyệt, nhưng chưa xác nhận thu hồi phiên tại máy chủ."); }
+    finally { session.clear("logout"); location.replace("/login"); }
   });
   document.querySelector("#add-model").addEventListener("click", () => modelForm());
   document.querySelector("#add-product").addEventListener("click", () => productForm());
@@ -223,8 +222,8 @@
 
   async function start() {
     try {
-      const profile = await request("/api/accounts/profile/");
-      if (profile.role !== "Admin" && profile.role !== "Employee") throw new Error("Tài khoản không có quyền truy cập khu vực quản trị.");
+      const profile = await getProfile();
+      if (!hasRole(profile, STAFF_ROLES)) throw new Error("Tài khoản không có quyền truy cập khu vực quản trị.");
       document.querySelector("#admin-user-name").textContent = profile.first_name || profile.username;
       await Promise.all([loadDashboard(), loadModels(), loadProducts()]);
       if (profile.role === "Admin") {

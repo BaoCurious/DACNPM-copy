@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
+import useAuth from "../../hooks/useAuth.js";
 import SearchBar from "./SearchBar.jsx";
 
-export default function Header({ controller, cartCount, profile, cartBusy }) {
+export default function Header({ controller, cartCount, cartBusy }) {
+  const auth = useAuth();
+  const profile = auth.user;
+  const accountUrl = auth.isAuthenticated ? "/profile" : "/login";
   const location = useLocation();
   const query = new URLSearchParams(location.search).get("q") || "";
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,11 +20,11 @@ export default function Header({ controller, cartCount, profile, cartBusy }) {
         <NavLink to="/laptops" onClick={close} className={({isActive}) => `main-nav__link${isActive || location.pathname === "/search" ? " main-nav__link--active" : ""}`}>Laptop</NavLink>
         <Link className="main-nav__link" to="/#categories" onClick={close}>Danh mục</Link>
         <Link className="main-nav__link" to="/#why-us" onClick={close}>Về LaptopStore</Link>
-        <button type="button" className="main-nav__link mobile-account-link" disabled={!controller} onClick={() => { close(); controller?.openAccount(); }}>Tài khoản</button>
+        <Link className="main-nav__link mobile-account-link" to={accountUrl} onClick={close}>Tài khoản</Link>
       </nav>
       <div className="header-actions">
         <SearchBar key={`${location.pathname}:${query}`} query={query} />
-        <button type="button" className={`icon-button account-button${profile ? " is-signed-in" : ""}`} aria-label={profile ? `Tài khoản ${profile.username || ""}` : "Tài khoản"} disabled={!controller} onClick={() => controller?.openAccount()}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></button>
+        <Link to={accountUrl} className={`icon-button account-button${profile ? " is-signed-in" : ""}`} aria-label={profile ? `Tài khoản ${profile.username || ""}` : "Tài khoản"}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></Link>
         <button type="button" className="icon-button cart-button" aria-label={`Giỏ hàng, ${cartCount} sản phẩm`} disabled={!controller || cartBusy} onClick={() => controller?.openCart()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span className="cart-count">{cartCount}</span></button>
         <button type="button" className="mobile-menu-button" aria-label={menuOpen ? "Đóng menu" : "Mở menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}><span/><span/><span/></button>
       </div>
