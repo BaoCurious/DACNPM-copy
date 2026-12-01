@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import CustomerLayout from "../layouts/CustomerLayout.jsx";
 import Home from "../pages/customer/Home.jsx";
@@ -13,7 +14,7 @@ import Checkout from "../pages/customer/Checkout.jsx";
 import OrderHistory from "../pages/customer/OrderHistory.jsx";
 import OrderDetail from "../pages/customer/OrderDetail.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
-import AdminApp from "../AdminApp.jsx";
+const AdminApp = lazy(() => import("../AdminApp.jsx"));
 export default function AppRoutes() {
   return <Routes>
     <Route element={<CustomerLayout/>}>
@@ -33,7 +34,7 @@ export default function AppRoutes() {
       </Route>
       <Route path="*" element={<NotFound/>}/>
     </Route>
-    <Route path="/admin/*" element={<AdminApp/>}/>
+    <Route path="/admin/*" element={<Suspense fallback={<p className="auth-status page-width" role="status">Đang tải khu vực quản trị…</p>}><AdminApp/></Suspense>}/>
     <Route path="/admin.html" element={<Navigate to="/admin" replace/>}/>
   </Routes>;
 }

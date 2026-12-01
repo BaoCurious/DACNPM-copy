@@ -59,3 +59,23 @@ test("stale private response cannot cross login sessions", async () => {
   handler = config => new Promise(r=>{resolve=()=>r({config,data:{secret:1},status:200,headers:{}});started();});
   const pending=api.get("/api/orders"); await ready; session.replace({access:"different",refresh:"different-r"}); resolve(); await assert.rejects(pending,/Phiên đăng nhập đã thay đổi/);
 });
+
+
+test("429 is displayed clearly and never retried automatically", async () => {
+  reset(); let calls = 0;
+  handler = config => { calls++; return fail(config,429,{detail:"Request was throttled."}); };
+  await assert.rejects(auth.loginUser({username:"x",password:"wrong"}), error => {
+    assert.match(getApiErrorMessage(error), /Quá nhiều yêu cầu/);
+    return true;
+  });
+  assert.equal(calls,1);
+  assert.equal(session.read().access,"old");
+});
+test("password-bound refresh rejection clears stale credentials", async () => {
+  reset(); let calls = 0;
+  handler = config => { calls++; return fail(config,401); };
+  await assert.rejects(api.get("/api/accounts/profile/"));
+  assert.equal(calls,2);
+  assert.equal(session.read().access,null);
+  assert.equal(session.read().refresh,null);
+});

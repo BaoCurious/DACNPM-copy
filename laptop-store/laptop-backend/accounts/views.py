@@ -1,3 +1,4 @@
+from collections.abc import Mapping
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.exceptions import TokenError
 from django.contrib.auth.password_validation import validate_password
@@ -9,6 +10,8 @@ from django.db import transaction, connection
 from django.utils.dateparse import parse_datetime
 
 from rest_framework import generics, permissions, status
+from rest_framework.throttling import ScopedRateThrottle
+from rest_framework_simplejwt.settings import api_settings
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -30,15 +33,24 @@ class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = RegisterSerializer
     permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_register"
 
 
 # 2. Đăng nhập
 class LoginView(APIView):
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_login"
     def post(self, request):
+        if not isinstance(request.data, Mapping):
+            return Response({"error": "Dữ liệu phải là object."}, status=400)
         username = request.data.get("username")
         password = request.data.get("password")
 
-        if not username or not password:
+        if not isinstance(username, str) or not isinstance(password, str) or not username or not password or len(username) > 150 or len(password) > 256:
             return Response(
                 {"error": "Vui lòng nhập tên đăng nhập và mật khẩu"},
                 status=status.HTTP_400_BAD_REQUEST
@@ -134,14 +146,21 @@ class ProfileView(APIView):
 
 class ChangePasswordView(APIView):
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth_password"
 
+    @transaction.atomic
     def post(self, request):
-        user = request.user
+        if not isinstance(request.data, Mapping):
+            return Response({"error": "Dữ liệu phải là object."}, status=400)
+        from .commerce_services import lock_user
+        lock_user(request.user)
+        user = User.objects.select_for_update().get(pk=request.user.pk)
 
         old_password = request.data.get("old_password")
         new_password = request.data.get("new_password")
 
-        if not old_password or not new_password:
+        if not isinstance(old_password, str) or not isinstance(new_password, str) or not old_password or not new_password or len(old_password) > 256 or len(new_password) > 256:
             return Response(
                 {"error": "Vui lòng nhập đầy đủ mật khẩu"},
                 status=status.HTTP_400_BAD_REQUEST
@@ -162,19 +181,21 @@ class ChangePasswordView(APIView):
             )
 
         user.set_password(new_password)
-        user.save()
+        user.save(update_fields=["password"])
 
         return Response({
-            "message": "Đổi mật khẩu thành công"
+            "message": "Đổi mật khẩu thành công. Vui lòng đăng nhập lại."
         })
 
 class LogoutView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
+        if not isinstance(request.data, Mapping):
+            return Response({"error": "Dữ liệu phải là object."}, status=400)
         refresh_token = request.data.get("refresh")
 
-        if not refresh_token:
+        if not isinstance(refresh_token, str) or not refresh_token or len(refresh_token) > 4096:
             return Response(
                 {"error": "Vui lòng cung cấp Refresh Token"},
                 status=status.HTTP_400_BAD_REQUEST
@@ -182,6 +203,8 @@ class LogoutView(APIView):
 
         try:
             token = RefreshToken(refresh_token)
+            if str(token.get(api_settings.USER_ID_CLAIM)) != str(getattr(request.user, api_settings.USER_ID_FIELD)):
+                return Response({"error": "Refresh token không thuộc tài khoản hiện tại."}, status=403)
             token.blacklist()
 
             return Response(

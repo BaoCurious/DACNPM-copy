@@ -68,6 +68,7 @@ function flattenErrors(value, prefix = "") {
 }
 
 export function getApiErrorMessage(error) {
+  if (error?.response?.status === 429) return "Quá nhiều yêu cầu. Vui lòng chờ rồi thử lại.";
   const data = error?.response?.data;
   const messages = flattenErrors(data?.detail || data?.message || data?.error || (typeof data === "object" ? data : null));
   if (messages.length) return messages.join("; ");

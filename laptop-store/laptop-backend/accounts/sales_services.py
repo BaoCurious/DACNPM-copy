@@ -42,7 +42,7 @@ def coupon_quote(user, code, subtotal, lock=False):
 
 
 def quote_cart(user, code):
-    rows = list(CartItem.objects.filter(user=user).select_related("product"))
+    rows = list(CartItem.objects.filter(user=user).select_related("product__model__brand", "product__model__category"))
     if not rows: raise ValidationError("Giỏ hàng đang trống.")
     for row in rows: require_stock(row.product, row.quantity)
     subtotal = sum(int(r.product.price)*r.quantity for r in rows)

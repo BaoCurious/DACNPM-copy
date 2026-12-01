@@ -1,9 +1,6 @@
 
 from django.urls import path, include
-from rest_framework_simplejwt.views import (
-    TokenObtainPairView,
-    TokenRefreshView,
-)
+from .auth_security import SecureTokenObtainPairView, SecureTokenRefreshView
 from rest_framework.routers import DefaultRouter
 from .management_views import AdminRoleDetailView, PermissionListView
 from .catalog_admin import AttributeViewSet, AttributeOptionViewSet, AttributeValueViewSet, AdminReviewViewSet
@@ -47,8 +44,8 @@ urlpatterns = [
     path("login/", LoginView.as_view(), name="login"),
 
     # JWT Authentication
-    path("token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
-    path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
+    path("token/", SecureTokenObtainPairView.as_view(), name="token_obtain_pair"),
+    path("token/refresh/", SecureTokenRefreshView.as_view(), name="token_refresh"),
 
     # Phân quyền
     path("admin-only/", AdminOnlyView.as_view(), name="admin_only"),

@@ -90,7 +90,7 @@ class OrdersView(CommerceView):
 
     def get(self, request):
         page = integer(request.query_params.get("page", "1"), "page", 1000000, 1)
-        rows = Order.objects.filter(user=request.user).order_by("-created_at", "-pk")
+        rows = Order.objects.filter(user=request.user).select_related("sale").order_by("-created_at", "-pk")
         count = rows.count()
         start = (page - 1) * 10
         return Response({"count": count, "next": start + 10 < count,
@@ -99,7 +99,7 @@ class OrdersView(CommerceView):
 
 class OrderDetailView(CommerceView):
     def get(self, request, order_id):
-        order = Order.objects.filter(user=request.user, pk=order_id).first()
+        order = Order.objects.filter(user=request.user, pk=order_id).select_related("sale").first()
         if not order:
             raise NotFound("Không tìm thấy đơn hàng.")
         return Response(service.order_data(order, detail=True))

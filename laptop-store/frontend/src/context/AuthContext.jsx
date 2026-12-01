@@ -28,7 +28,7 @@ export default function AuthProvider({ children }) {
     const unsubscribe = session.subscribe(reason => {
       if (reason === "login") return;
       operation.current += 1;
-      setState({ status: "anonymous", user: null, error: "", notice: reason === "expired" ? "Phiên đã hết hạn. Vui lòng đăng nhập lại." : "", source: null });
+      setState({ status: "anonymous", user: null, error: "", notice: reason === "expired" ? "Phiên đã hết hạn. Vui lòng đăng nhập lại." : reason === "password-changed" ? "Đã đổi mật khẩu. Vui lòng đăng nhập lại." : "", source: null });
     });
     // Returning from the separate legacy admin document must not revive a
     // cached React tree after the administrator logged out there.
@@ -75,11 +75,18 @@ export default function AuthProvider({ children }) {
     setState(prev => ({ ...prev, user }));
     return response;
   }
+  async function changePassword(fields) {
+    const epoch = session.read().epoch;
+    const response = await service.changePassword(fields);
+    if (epoch !== session.read().epoch) throw new Error("Phiên đã thay đổi.");
+    session.clear("password-changed");
+    return response;
+  }
   const value = {
     ...state, isAuthenticated: state.status === "authenticated", isLoading: state.status === "loading",
     canAccessAdmin: state.status === "authenticated" && hasRole(state.user, STAFF_ROLES),
     hasRole: roles => state.status === "authenticated" && hasRole(state.user, roles),
-    login, register: service.registerUser, logout, refreshSession: restore, updateProfile, changePassword: service.changePassword
+    login, register: service.registerUser, logout, refreshSession: restore, updateProfile, changePassword
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

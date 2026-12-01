@@ -1,10 +1,19 @@
 import json
+import re
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from accounts.models import Brand, Category, Product, ProductModel, InventoryStock, InventoryTransaction
+
+
+def sample_gb(value):
+    match = re.fullmatch(r"(\d+)\s*(GB|TB)(?:\s+SSD)?", str(value or "").strip(), re.IGNORECASE)
+    if not match:
+        return None
+    number = int(match.group(1)) * (1024 if match.group(2).upper() == "TB" else 1)
+    return number if 0 < number <= 2147483647 else None
 
 
 class Command(BaseCommand):
@@ -67,7 +76,11 @@ class Command(BaseCommand):
             product, created = Product.objects.get_or_create(
                 sku=sku,
                 defaults={"model": model, "name": model_name, "price": int(item["price"]),
-                          "stock": int(item.get("available_quantity", 0)), "is_active": True},
+                          "stock": int(item.get("available_quantity", 0)), "is_active": True,
+                          "cpu": str(item.get("processor") or "")[:160],
+                          "ram_gb": sample_gb(item.get("ram")),
+                          "storage_gb": sample_gb(item.get("storage")),
+                          "gpu": str(item.get("graphics") or "")[:160]},
             )
             if created:
                 InventoryStock.objects.create(product=product, quantity_on_hand=product.stock)

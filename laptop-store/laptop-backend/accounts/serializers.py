@@ -1,5 +1,8 @@
 
 from django.contrib.auth.models import Group, User
+from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError
 from django.db import transaction
 from decimal import Decimal
 from rest_framework import serializers
@@ -9,20 +12,32 @@ from .models import Brand, Category, ProductModel, Product
 class RegisterSerializer(serializers.ModelSerializer):
     password = serializers.CharField(
         write_only=True,
-        min_length=8
+        min_length=8, max_length=256, trim_whitespace=False
     )
 
     class Meta:
         model = User
         fields = ["id", "username", "email", "password"]
 
+    def validate(self, attrs):
+        candidate = User(username=attrs.get("username", ""), email=attrs.get("email", ""))
+        try:
+            validate_password(attrs["password"], user=candidate)
+        except DjangoValidationError as exc:
+            raise serializers.ValidationError({"password": exc.messages}) from exc
+        return attrs
+
     @transaction.atomic
     def create(self, validated_data):
-        user = User.objects.create_user(
-            username=validated_data["username"],
-            email=validated_data.get("email", ""),
-            password=validated_data["password"]
-        )
+        try:
+            with transaction.atomic():
+                user = User.objects.create_user(
+                    username=validated_data["username"],
+                    email=validated_data.get("email", ""),
+                    password=validated_data["password"]
+                )
+        except IntegrityError as exc:
+            raise serializers.ValidationError({"username": "Tên đăng nhập đã tồn tại."}) from exc
 
         # Tự động gán tài khoản mới vào nhóm Customer
         customer_group, _ = Group.objects.get_or_create(
