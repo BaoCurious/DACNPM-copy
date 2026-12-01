@@ -1,6 +1,7 @@
 import { ROLE, STAFF_ROLES } from "./permissions.js";
 export const ADMIN_PAGES = Object.freeze([
   { path: "/admin", title: "Dashboard", icon: "◫", scope: "dashboard.read" },
+  { path: "/admin/reports", title: "Báo cáo thống kê", icon: "▥", scope: "reports.read" },
   { path: "/admin/models", title: "Mẫu sản phẩm", icon: "▦", scope: "catalog.read" },
   { path: "/admin/products", title: "Biến thể sản phẩm", icon: "▤", scope: "catalog.read" },
   { path: "/admin/brands", title: "Thương hiệu", icon: "◈", scope: "catalog.read" },

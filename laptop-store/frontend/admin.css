@@ -99,3 +99,22 @@
 .admin-app-root .admin-sales-panel {min-width:0;margin-top:20px;padding:16px;border:1px solid #ded8d0;border-radius:12px;background:#fff;overflow-wrap:anywhere;}
 .admin-app-root .admin-sales-actions {display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0;}
 .admin-app-root .admin-sales-actions input,.admin-app-root .admin-sales-actions select {max-width:100%;min-width:0;}
+
+/* UC09: scoped to admin, never impose a page-wide grid or fixed width. */
+.admin-app-root .reports-page, .admin-app-root .report-section { min-width: 0; max-width: 100%; }
+.admin-app-root .report-tabs, .admin-app-root .report-actions, .admin-app-root .report-pagination { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0; }
+.admin-app-root .report-tabs button, .admin-app-root .report-pagination button { border: 1px solid #d9d0c6; border-radius: 8px; padding: 9px 12px; background: white; color: #493c33; cursor: pointer; }
+.admin-app-root .report-tabs button[aria-pressed="true"] { background: #fff1eb; color: #9f4227; border-color: #df6340; font-weight: 700; }
+.admin-app-root .report-filter { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,155px),1fr)); gap: 12px; align-items: end; }
+.admin-app-root .report-filter label { display: grid; gap: 5px; min-width: 0; }
+.admin-app-root .report-filter input, .admin-app-root .report-filter select { min-width: 0; width: 100%; padding: 9px; border: 1px solid #d9d0c6; border-radius: 6px; background: white; color: #493c33; }
+.admin-app-root .report-metrics { grid-template-columns: repeat(auto-fit,minmax(min(100%,185px),1fr)); margin: 16px 0; }
+.admin-app-root .report-metrics strong { overflow-wrap: anywhere; font-size: clamp(1rem,2vw,1.4rem); }
+.admin-app-root .report-section { margin: 18px 0; }
+.admin-app-root .report-chart { display: grid; gap: 10px; max-height: 480px; overflow: auto; padding: 4px; }
+.admin-app-root .report-bar-row { display: grid; grid-template-columns: minmax(78px,1fr) minmax(25px,3fr) minmax(90px,1.6fr); align-items: center; gap: 8px; font-size: .85rem; }
+.admin-app-root .report-bar-row span, .admin-app-root .report-bar-row strong { overflow-wrap: anywhere; }
+.admin-app-root .report-bar-row strong { text-align: right; }
+.admin-app-root .report-track { background: #ede7e1; height: 13px; border-radius: 5px; overflow: hidden; }
+.admin-app-root .report-fill { background: #b75538; height: 100%; border-radius: 5px; }
+.admin-app-root .report-period { font-size: .9rem; color: #65594e; }

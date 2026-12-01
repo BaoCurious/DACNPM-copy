@@ -24,3 +24,6 @@ mysqlclient>=2.2,<3.0
 cloudinary>=1.41,<2.0
 
 reportlab>=4.2,<5.0
+
+# IANA timezone database for UC09 on Windows
+tzdata>=2024.1

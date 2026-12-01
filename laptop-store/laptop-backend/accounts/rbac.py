@@ -7,6 +7,7 @@ STAFF_PREFIX = "Staff: "
 # Separate application permissions from Django Admin's built-in auth.change_user
 # etc. This prevents delegated app roles from granting Django Admin privileges.
 SCOPES = {
+    "reports.read": ("rbac_reports_read", "Xem và xuất báo cáo UC09"),
     "dashboard.read": ("rbac_dashboard_read", "Xem dashboard"),
     "catalog.read": ("rbac_catalog_read", "Xem danh mục sản phẩm"),
     "catalog.write": ("rbac_catalog_write", "Quản lý danh mục sản phẩm"),

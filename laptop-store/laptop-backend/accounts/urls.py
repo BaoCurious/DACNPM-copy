@@ -25,6 +25,7 @@ from .views import (
 from .warehouse_views import (SupplierViewSet, ReceiptViewSet, StockViewSet, BatchViewSet, SerialViewSet, MovementViewSet, PolicyViewSet, PricingViewSet, PriceHistoryViewSet, PriceAlertViewSet)
 
 from . import sales_views as sales
+from .report_views import ReportView
 
 router = DefaultRouter()
 router.register("promotions", sales.PromotionViewSet, basename="promotion")
@@ -82,6 +83,7 @@ urlpatterns = [
     path("admin/orders/<int:order_id>/invoice/", sales.InvoiceView.as_view()),
     path("admin/orders/<int:order_id>/<str:action>/", sales.AdminOrderActionView.as_view()),
     path("admin/pos/", sales.AdminPOSView.as_view()),
+    path("admin/reports/<str:report>/", ReportView.as_view()),
     path("admin/dashboard/", AdminDashboardView.as_view(), name="admin_dashboard"),
 ]
 

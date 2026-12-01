@@ -16,6 +16,7 @@ import UserManagementTable from "./components/admin/UserManagementTable.jsx";
 
 import { SupplierManagement, ReceiptManagement, StockManagement, BatchManagement, SerialManagement, InventoryHistory, PricingManagement, PolicyManagement, PriceHistory, PriceAlerts } from "./pages/admin/Warehouse.jsx";
 
+import Reports from "./pages/admin/Reports.jsx";
 import { StaffOrders, POS, Promotions, Coupons } from "./pages/admin/Sales.jsx";
 
 function ScopeGate({ scope, children }) {
@@ -36,6 +37,7 @@ function Landing() {
 export default function AdminApp() {
   return <Routes><Route element={<PermissionRoute roles={STAFF_ROLES}><AdminLayout/></PermissionRoute>}>
     <Route index element={<Landing/>}/>
+    <Route path="reports" element={<ScopeGate scope="reports.read"><Reports/></ScopeGate>}/>
     <Route path="models" element={<ScopeGate scope="catalog.read"><ProductModelManagement/></ScopeGate>}/>
     <Route path="products" element={<ScopeGate scope="catalog.read"><ProductManagement/></ScopeGate>}/>
     <Route path="brands" element={<ScopeGate scope="catalog.read"><BrandManagement/></ScopeGate>}/>
