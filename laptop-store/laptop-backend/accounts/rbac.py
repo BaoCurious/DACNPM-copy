@@ -13,6 +13,10 @@ SCOPES = {
     "reviews.manage": ("rbac_reviews_manage", "Quản lý đánh giá"),
     "accounts.read": ("rbac_accounts_read", "Xem khách hàng"),
     "accounts.write": ("rbac_accounts_write", "Cập nhật khách hàng"),
+    "inventory.read": ("rbac_inventory_read", "Xem kho"),
+    "inventory.write": ("rbac_inventory_write", "Quản lý kho"),
+    "pricing.read": ("rbac_pricing_read", "Xem giá"),
+    "pricing.write": ("rbac_pricing_write", "Quản lý giá"),
     "orders.manage": ("rbac_orders_manage", "Xử lý đơn hàng (UC03)"),
 }
 
@@ -59,6 +63,9 @@ def user_scopes(user):
         scopes.append("catalog.read")
     if "accounts.write" in scopes and "accounts.read" not in scopes:
         scopes.append("accounts.read")
+    for prefix in ("inventory", "pricing"):
+        if prefix + ".write" in scopes and prefix + ".read" not in scopes:
+            scopes.append(prefix + ".read")
     return scopes
 
 

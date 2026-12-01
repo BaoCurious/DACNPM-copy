@@ -9,6 +9,16 @@ export const ADMIN_PAGES = Object.freeze([
   { path: "/admin/attribute-options", title: "Tùy chọn thuộc tính", icon: "☷", scope: "catalog.read" },
   { path: "/admin/attribute-values", title: "Cấu hình theo SKU", icon: "⚙", scope: "catalog.read" },
   { path: "/admin/reviews", title: "Đánh giá", icon: "☆", scope: "reviews.manage" },
+  { path: "/admin/suppliers", title: "Nhà cung cấp", icon: "◇", scope: "inventory.read" },
+  { path: "/admin/purchase-receipts", title: "Phiếu nhập", icon: "▣", scope: "inventory.read" },
+  { path: "/admin/stock", title: "Tồn kho", icon: "▧", scope: "inventory.read" },
+  { path: "/admin/batches", title: "Lô hàng", icon: "▦", scope: "inventory.read" },
+  { path: "/admin/serials", title: "Serial / IMEI", icon: "#", scope: "inventory.read" },
+  { path: "/admin/inventory-transactions", title: "Biến động kho", icon: "↕", scope: "inventory.read" },
+  { path: "/admin/pricing", title: "Giá bán", icon: "₫", scope: "pricing.read" },
+  { path: "/admin/price-policies", title: "Chính sách giá", icon: "⚖", scope: "pricing.read" },
+  { path: "/admin/price-history", title: "Lịch sử giá", icon: "↺", scope: "pricing.read" },
+  { path: "/admin/price-alerts", title: "Cảnh báo giá", icon: "!", scope: "pricing.read" },
   { path: "/admin/employees", title: "Nhân viên", icon: "♙", scope: "roles.manage" },
   { path: "/admin/users", title: "Tài khoản", icon: "♟", scope: "roles.manage" },
   { path: "/admin/customers", title: "Khách hàng", icon: "♧", scope: "accounts.read" },
@@ -19,7 +29,7 @@ export function hasAdminScope(user, scope) {
   if (user.role === ROLE.ADMIN) return true;
   if (scope === "roles.manage") return false;
   const scopes = Array.isArray(user.permissions) ? user.permissions : [];
-  return scopes.includes(scope) || (scope === "catalog.read" && scopes.includes("catalog.write")) || (scope === "accounts.read" && scopes.includes("accounts.write"));
+  return scopes.includes(scope) || (["inventory.read","pricing.read"].includes(scope) && scopes.includes(scope.replace(".read", ".write"))) || (scope === "catalog.read" && scopes.includes("catalog.write")) || (scope === "accounts.read" && scopes.includes("accounts.write"));
 }
 export const visibleAdminPages = user => ADMIN_PAGES.filter(p => hasAdminScope(user, p.scope));
 export const isStaffRoleName = name => name === ROLE.EMPLOYEE || (typeof name === "string" && name.startsWith("Staff: "));

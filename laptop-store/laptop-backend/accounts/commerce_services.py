@@ -153,11 +153,11 @@ def create_order(user, fields):
     total = sum(int(p.price) * quantities[p.pk] for p in products)
     if total > MAX_TOTAL:
         raise ValidationError("Tổng giá trị đơn vượt giới hạn hỗ trợ.")
+    from .warehouse_services import move_stock
     order = Order.objects.create(user=user, total_amount=total, **{k: v for k, v in fields.items() if k != "expected_items"})
     for product in products:
         quantity = quantities[product.pk]
-        if Product.objects.filter(pk=product.pk, stock__gte=quantity, is_active=True).update(stock=F("stock") - quantity, updated_at=timezone.now()) != 1:
-            raise Conflict(f"Sản phẩm {product.sku} không còn đủ tồn kho.")
+        move_stock(product, user, "Reserve", reserved=quantity, order=order, reason="Giữ hàng COD")
         OrderItem.objects.create(order=order, product=product, product_sku=product.sku, product_name=product.name, unit_price=product.price, quantity=quantity)
     CartItem.objects.filter(user=user).delete()
     return order
@@ -175,9 +175,10 @@ def cancel_order_and_restock(actor, order_id):
     if order.status not in (Order.Status.PENDING, Order.Status.CONFIRMED) or order.payment_status != Order.PaymentStatus.UNPAID:
         raise Conflict("Chỉ hủy đơn chưa giao, chưa thanh toán. Đơn đã hủy không hoàn kho lần nữa.")
     lines = list(order.items.order_by("product_id"))
-    lock_products(Product.objects.filter(pk__in=[line.product_id for line in lines]))
+    products = {p.pk:p for p in lock_products(Product.objects.filter(pk__in=[line.product_id for line in lines]))}
+    from .warehouse_services import move_stock
     for line in lines:
-        Product.objects.filter(pk=line.product_id).update(stock=F("stock") + line.quantity, updated_at=timezone.now())
+        move_stock(products[line.product_id], actor, "Release", reserved=-line.quantity, order=order, reason="Hủy đơn, giải phóng hàng giữ")
     order.status = Order.Status.CANCELLED
     order.save(update_fields=["status"])
     return order

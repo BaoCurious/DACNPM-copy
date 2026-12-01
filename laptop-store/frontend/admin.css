@@ -91,3 +91,8 @@
   .admin-app-root .admin-nav { overflow-x:auto; justify-content:flex-start; padding-bottom:3px; }
   .admin-app-root .admin-nav__item { flex:0 0 44px; }
 }
+
+/* UC05/UC08: keep wide audit tables inside admin grid; receipt editor may scroll. */
+.admin-app-root .warehouse-line { min-width: 0; margin: 12px 0; }
+.admin-app-root .warehouse-line textarea { width: 100%; min-height: 72px; resize: vertical; }
+.admin-app-root .warehouse-line select { min-width: 0; max-width: 100%; }

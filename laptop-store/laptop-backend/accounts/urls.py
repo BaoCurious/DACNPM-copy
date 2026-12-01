@@ -22,7 +22,11 @@ from .views import (
     BrandViewSet, CategoryViewSet, ProductModelViewSet, ProductViewSet,
 )
 
+from .warehouse_views import (SupplierViewSet, ReceiptViewSet, StockViewSet, BatchViewSet, SerialViewSet, MovementViewSet, PolicyViewSet, PricingViewSet, PriceHistoryViewSet, PriceAlertViewSet)
+
 router = DefaultRouter()
+for prefix, cls in [("suppliers", SupplierViewSet), ("purchase-receipts", ReceiptViewSet), ("stock", StockViewSet), ("batches", BatchViewSet), ("serials", SerialViewSet), ("inventory-transactions", MovementViewSet), ("price-policies", PolicyViewSet), ("pricing", PricingViewSet), ("price-history", PriceHistoryViewSet), ("price-alerts", PriceAlertViewSet)]:
+    router.register(prefix, cls, basename=prefix)
 router.register("brands", BrandViewSet, basename="brand")
 router.register("categories", CategoryViewSet, basename="category")
 router.register("product-models", ProductModelViewSet, basename="product-model")

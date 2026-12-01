@@ -18,7 +18,7 @@ from .serializers import (
     ProductModelSerializer, ProductSerializer,
 )
 from .permissions import IsAdmin, IsEmployee, IsCustomer
-from .rbac import role_of, user_scopes, DashboardPermission, CatalogPermission, STAFF_PREFIX
+from .rbac import role_of, user_scopes, DashboardPermission, CatalogPermission, STAFF_PREFIX, has_scope
 from .management_views import AdminUserView, AdminUserDetailView, AdminRoleView
 from .catalog_admin import SafeCatalogViewSet, CategoryViewSet, BrandViewSet
 from .models import ProductModel, Product
@@ -220,6 +220,37 @@ class ProductModelViewSet(SafeCatalogViewSet):
 
 class ProductViewSet(SafeCatalogViewSet):
     soft_delete = True
+
+    def perform_create(self, serializer):
+        from rest_framework.exceptions import PermissionDenied
+        from .warehouse_services import stock_row
+        if serializer.validated_data.get("stock", 0) and not has_scope(self.request.user, "inventory.write"):
+            raise PermissionDenied("Không có quyền nhập tồn đầu kỳ.")
+        if serializer.validated_data.get("price", 0) and not has_scope(self.request.user, "pricing.write"):
+            raise PermissionDenied("Không có quyền thiết lập giá.")
+        product = serializer.save()
+        stock_row(product)
+        from .models import InventoryTransaction
+        InventoryTransaction.objects.create(product=product, kind="Opening", actor=self.request.user, on_hand_delta=product.stock, reserved_delta=0, on_hand_after=product.stock, reserved_after=0, reason="Tồn đầu kỳ khi tạo SKU")
+
+    def perform_update(self, serializer):
+        from rest_framework.exceptions import PermissionDenied
+        from .warehouse_services import adjust_legacy_stock, change_price, evaluate
+        product = serializer.instance
+        stock = serializer.validated_data.get("stock", product.stock)
+        price = serializer.validated_data.get("price", product.price)
+        if stock != product.stock:
+            if not has_scope(self.request.user, "inventory.write"):
+                raise PermissionDenied("Không có quyền điều chỉnh tồn kho.")
+            adjust_legacy_stock(product, self.request.user, stock)
+        if price != product.price:
+            if not has_scope(self.request.user, "pricing.write"):
+                raise PermissionDenied("Không có quyền điều chỉnh giá.")
+            change_price(product, self.request.user, price, "Manual", "Điều chỉnh từ catalog")
+        serializer.save()
+        if price != serializer.instance.price:
+            raise RuntimeError("Không đồng bộ giá.")
+        evaluate(serializer.instance)
 
     def update(self, request, *args, **kwargs):
         # Avoid stale form overwrites of stock/price after a COD checkout.

@@ -1,10 +1,10 @@
 import json
 from pathlib import Path
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
-from accounts.models import Brand, Category, Product, ProductModel
+from accounts.models import Brand, Category, Product, ProductModel, InventoryStock, InventoryTransaction
 
 
 class Command(BaseCommand):
@@ -37,10 +37,7 @@ class Command(BaseCommand):
             raise ValueError("laptops.json phai chua mot danh sach.")
 
         if options["clear"]:
-            Product.objects.all().delete()
-            ProductModel.objects.all().delete()
-            Brand.objects.all().delete()
-            Category.objects.all().delete()
+            raise CommandError("Không hỗ trợ --clear sau khi có quản lý kho/đơn hàng. Dùng database thử nghiệm riêng.")
 
         brand_count = category_count = model_count = product_count = 0
         for item in items:
@@ -54,7 +51,7 @@ class Command(BaseCommand):
             category_count += int(created)
 
             model_name = str(item["name"]).strip()
-            model, created = ProductModel.objects.update_or_create(
+            model, created = ProductModel.objects.get_or_create(
                 name=model_name,
                 brand=brand,
                 defaults={
@@ -66,16 +63,16 @@ class Command(BaseCommand):
             model_count += int(created)
 
             sku = str(item["id"]).strip()[:100]
-            _, created = Product.objects.update_or_create(
+            # Sample imports must not overwrite a live product's stock or price.
+            product, created = Product.objects.get_or_create(
                 sku=sku,
-                defaults={
-                    "model": model,
-                    "name": model_name,
-                    "price": int(item["price"]),
-                    "stock": int(item.get("available_quantity", 0)),
-                    "is_active": True,
-                },
+                defaults={"model": model, "name": model_name, "price": int(item["price"]),
+                          "stock": int(item.get("available_quantity", 0)), "is_active": True},
             )
+            if created:
+                InventoryStock.objects.create(product=product, quantity_on_hand=product.stock)
+                InventoryTransaction.objects.create(product=product, kind="Opening", on_hand_delta=product.stock,
+                    reserved_delta=0, on_hand_after=product.stock, reserved_after=0, reason="Tồn đầu kỳ nhập dữ liệu mẫu")
             product_count += int(created)
 
         self.stdout.write(self.style.SUCCESS(

@@ -4,7 +4,7 @@ import { visibleAdminPages, adminId, modelPayload, productPayload, employeePaylo
 const model = { name:" Aspire 5 ", brand:"2", category:"3", description:" Info ", image_url:"https://example.com/a.jpg", is_active:"false" };
 const product = { model:"1", sku:"SKU-A-001", name:"RAM 16GB", price:"19990000", stock:"5", is_active:"true" };
 test("Admin sees all pages; legacy Employee keeps catalog and reviews; customers denied", () => {
-  assert.equal(visibleAdminPages({role:"Admin"}).length,13);
+  assert.equal(visibleAdminPages({role:"Admin"}).length,23);
   const employee={role:"Employee",permissions:["dashboard.read","catalog.read","catalog.write","reviews.manage","orders.manage"]};
   assert.equal(visibleAdminPages(employee).length,9);
   assert.equal(visibleAdminPages({role:"Employee"}).length,0);
