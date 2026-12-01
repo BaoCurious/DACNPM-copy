@@ -76,3 +76,6 @@
 .react-cart-columns { display:grid; grid-template-columns:minmax(0,1fr) 101px minmax(75px,auto) 45px; gap:12px; color:#6d635c; font-size:12px; padding-top:12px; }
 .react-cart-drawer .react-cart-columns { display:none; }
 @media(max-width:600px) { .react-cart-columns { display:none; } }
+.react-payment-actions {display:flex;flex-wrap:wrap;gap:12px;margin:12px 0;}
+.react-checkout-form .react-payment label {display:flex;align-items:center;gap:8px;}
+.react-checkout-form .react-payment input[type="radio"] {width:auto;min-width:0;}

@@ -58,9 +58,13 @@ class CheckoutSerializer(serializers.Serializer):
     phone = TextField(max_length=30)
     address = TextField(max_length=500)
     note = TextField(max_length=2000, allow_blank=True, required=False, default="")
-    payment_method = serializers.ChoiceField(choices=["COD"], error_messages={"invalid_choice": "Hiện chỉ hỗ trợ COD.", "required": "Vui lòng chọn COD.", "null": "Vui lòng chọn COD."})
+    payment_method = serializers.ChoiceField(choices=["COD", "PAYOS"], error_messages={"invalid_choice": "Phương thức thanh toán không hợp lệ.", "required": "Vui lòng chọn COD.", "null": "Vui lòng chọn COD."})
     # Optional for older clients; phase 7 sends it as a comparison, never as pricing input.
     expected_items = ExpectedLineSerializer(many=True, required=False, max_length=MAX_CART_LINES)
+
+    coupon_code = TextField(max_length=40, allow_blank=True, required=False, default="")
+    expected_total = StrictInteger(min_value=0, max_value=MAX_TOTAL, required=False)
+    checkout_key = TextField(max_length=64, required=False)
 
     def validate_phone(self, value):
         value = re.sub(r"[\s.-]", "", value)

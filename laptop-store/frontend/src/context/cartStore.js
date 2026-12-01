@@ -135,7 +135,7 @@ export function createCartStore({ mode, epoch, isCurrent, storage, service, orde
     }
     catch (e) {
       if (current(g)) {
-        // Without an idempotency contract, a timeout/5xx/malformed success may hide a committed order.
+        // A timeout/5xx/malformed success may hide a committed order. Never replay automatically.
         const status = e?.response?.status;
         if (!status || status >= 500) set(g, { checkoutUncertain: true });
         await load(g);

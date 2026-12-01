@@ -64,7 +64,7 @@ test("concurrent mutations are blocked, and authenticated mutations reload serve
   let finish, count=0; const h=harness({mode:"account",service:{addCartItem:async()=>{count++;return new Promise(r=>{finish=r;});}}}); await h.store.start(); const pending=h.store.addToCart("SKU-A"); assert.equal(await h.store.addToCart("SKU-A"),false); finish(); assert.equal(await pending,true); assert.equal(count,1); assert.equal(h.store.getSnapshot().total,100);
 });
 test("COD payload validates phone, trims fields and excludes client prices", () => {
-  assert.deepEqual(checkoutPayload({...fields,total:1,payment_method:"PAYOS"}),{receiver_name:"Test",phone:"+84123456789",address:"Address",note:"",payment_method:"COD"});
+  assert.deepEqual(checkoutPayload({...fields,total:1,payment_method:"PAYOS"}),{receiver_name:"Test",phone:"+84123456789",address:"Address",note:"",payment_method:"PAYOS"});
   assert.throws(()=>checkoutPayload({...fields,phone:"123"})); assert.throws(()=>checkoutPayload({...fields,address:"  "}));
 });
 test("checkout refreshes cart and prevents submitting changed prices", async () => {

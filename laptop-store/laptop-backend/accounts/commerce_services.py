@@ -136,6 +136,9 @@ def merge_cart(user, quantities):
 @transaction.atomic
 def create_order(user, fields):
     lock_user(user)
+    from .sales_services import replay, new_order
+    existing = replay(user, fields, "online")
+    if existing: return existing
     quantities = dict(CartItem.objects.filter(user=user).values_list("product_id", "quantity"))
     if not quantities:
         raise ValidationError("Giỏ hàng đang trống.")
@@ -150,15 +153,7 @@ def create_order(user, fields):
         wanted = {r["productId"]: (r["quantity"], r["unit_price"]) for r in expected}
         if len(wanted) != len(expected) or wanted != actual:
             raise Conflict("Giá hoặc sản phẩm trong giỏ đã thay đổi. Vui lòng kiểm tra lại.")
-    total = sum(int(p.price) * quantities[p.pk] for p in products)
-    if total > MAX_TOTAL:
-        raise ValidationError("Tổng giá trị đơn vượt giới hạn hỗ trợ.")
-    from .warehouse_services import move_stock
-    order = Order.objects.create(user=user, total_amount=total, **{k: v for k, v in fields.items() if k != "expected_items"})
-    for product in products:
-        quantity = quantities[product.pk]
-        move_stock(product, user, "Reserve", reserved=quantity, order=order, reason="Giữ hàng COD")
-        OrderItem.objects.create(order=order, product=product, product_sku=product.sku, product_name=product.name, unit_price=product.price, quantity=quantity)
+    order = new_order(user, fields, products, quantities)
     CartItem.objects.filter(user=user).delete()
     return order
 
@@ -174,6 +169,9 @@ def cancel_order_and_restock(actor, order_id):
         raise NotFound("Không tìm thấy đơn hàng.")
     if order.status not in (Order.Status.PENDING, Order.Status.CONFIRMED) or order.payment_status != Order.PaymentStatus.UNPAID:
         raise Conflict("Chỉ hủy đơn chưa giao, chưa thanh toán. Đơn đã hủy không hoàn kho lần nữa.")
+    if order.payment_method == "PAYOS":
+        from .payos_gateway import ensure_cancelled
+        ensure_cancelled(order)
     lines = list(order.items.order_by("product_id"))
     products = {p.pk:p for p in lock_products(Product.objects.filter(pk__in=[line.product_id for line in lines]))}
     from .warehouse_services import move_stock
@@ -188,6 +186,9 @@ def order_data(order, detail=False):
     data = {"id": str(order.pk), "created_at": order.created_at, "status": order.status,
             "payment_method": order.payment_method, "payment_status": order.payment_status,
             "total_amount": int(order.total_amount)}
+    sale = getattr(order, "sale", None)
+    if sale:
+        data.update(subtotal=sale.subtotal, discount=sale.discount, coupon_code=sale.coupon_code, channel=sale.channel)
     if detail:
         data.update(receiver_name=order.receiver_name, phone=order.phone, address=order.address, note=order.note,
                     items=[{"product_id": r.product_sku, "product_name": r.product_name,

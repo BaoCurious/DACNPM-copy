@@ -200,6 +200,9 @@ class BatchViewSet(viewsets.ReadOnlyModelViewSet):
                 initial = self.get_object()
                 lock_product(initial.detail.product_id)
                 obj = InventoryBatch.objects.select_for_update().get(pk=initial.pk)
+                from .models import OrderAllocation
+                if OrderAllocation.objects.filter(batch=obj, line__order__status="shipping", serial__isnull=True).exists():
+                    raise ValidationError("Lô có máy chưa định danh đã gán cho đơn đang giao.")
                 if obj.serials.count() + len(values) > obj.quantity or obj.remaining_quantity != obj.quantity:
                     raise ValidationError("Không bổ sung serial vượt số máy hoặc khi lô đã xuất hàng.")
                 ProductSerial.objects.bulk_create([ProductSerial(batch=obj, serial_number=s) for s in values])

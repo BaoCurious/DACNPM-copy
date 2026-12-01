@@ -7,7 +7,24 @@ export function checkoutPayload(fields) {
   const note = String(fields.note ?? "").trim();
   if (!receiver_name || !address) throw new Error("Vui lòng nhập họ tên người nhận và địa chỉ.");
   if (!/^(?:0|\+84)\d{9,10}$/.test(phone)) throw new Error("Số điện thoại phải bắt đầu bằng 0 hoặc +84, theo sau là 9–10 chữ số.");
-  return { receiver_name, phone, address, note, payment_method: "COD" };
+  const payment_method = fields.payment_method ?? "COD";
+  if (!["COD", "PAYOS"].includes(payment_method)) throw new Error("Phương thức thanh toán không hợp lệ.");
+  const payload = { receiver_name, phone, address, note, payment_method };
+  const coupon = String(fields.coupon_code ?? "").trim().toUpperCase();
+  if (coupon) {
+    if (!/^[A-Z0-9_-]{1,40}$/.test(coupon)) throw new Error("Mã giảm giá không hợp lệ.");
+    if (!Number.isSafeInteger(fields.expected_total) || fields.expected_total < 0) throw new Error("Hãy kiểm tra mã giảm giá trước khi đặt hàng.");
+    payload.coupon_code = coupon;
+  }
+  if (fields.expected_total !== undefined) {
+    if (!Number.isSafeInteger(fields.expected_total) || fields.expected_total < 0) throw new Error("Tổng tiền không hợp lệ.");
+    payload.expected_total = fields.expected_total;
+  }
+  if (fields.checkout_key !== undefined) {
+    if (typeof fields.checkout_key !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(fields.checkout_key)) throw new Error("Mã giao dịch không hợp lệ.");
+    payload.checkout_key = fields.checkout_key;
+  }
+  return payload;
 }
 const text = value => typeof value === "string" || typeof value === "number" ? String(value) : "";
 export function normalizeOrder(raw, detail = false) {
@@ -17,6 +34,7 @@ export function normalizeOrder(raw, detail = false) {
   return {
     id: sku(raw.id ?? raw.order_id), createdAt: text(raw.created_at), status: text(raw.status),
     paymentMethod: text(raw.payment_method), paymentStatus: text(raw.payment_status), total: money(raw.total_amount),
+    subtotal: money(raw.subtotal ?? raw.total_amount), discount: money(raw.discount ?? 0), couponCode: text(raw.coupon_code),
     receiverName: text(raw.receiver_name), phone: text(raw.phone), address: text(raw.address), note: text(raw.note),
     items: Array.isArray(rows) ? rows.map(row => ({ name: text(row.product_name ?? row.name) || "Sản phẩm", quantity: quantityOf(row.quantity), unitPrice: money(row.unit_price), lineTotal: money(row.subtotal ?? row.line_total) })) : []
   };

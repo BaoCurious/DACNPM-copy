@@ -1,8 +1,13 @@
 from django.urls import re_path
 from . import commerce_views as views
+from . import sales_views as sales
 
 # No redirect for write methods: the existing React services omit trailing slashes.
 urlpatterns = [
+    re_path(r"^cart/quote/?$", sales.QuoteView.as_view()),
+    re_path(r"^orders/(?P<order_id>[1-9][0-9]{0,17})/payment/?$", sales.PaymentView.as_view()),
+    re_path(r"^orders/(?P<order_id>[1-9][0-9]{0,17})/payment/status/?$", sales.PaymentStatusView.as_view()),
+    re_path(r"^payments/payos/webhook/?$", sales.WebhookView.as_view()),
     re_path(r"^cart/?$", views.CartView.as_view(), name="cart"),
     re_path(r"^cart/preview/?$", views.CartPreviewView.as_view(), name="cart-preview"),
     re_path(r"^cart/merge/?$", views.CartMergeView.as_view(), name="cart-merge"),

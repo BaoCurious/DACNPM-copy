@@ -51,7 +51,9 @@ def adjust_legacy_stock(product, actor, target):
     row = stock_row(product)
     tracked = InventoryBatch.objects.filter(detail__product=product).aggregate(n=Sum("remaining_quantity"))["n"] or 0
     delta = target - product.stock
-    if row.quantity_on_hand + delta < tracked:
+    from .models import OrderAllocation
+    allocated_opening = OrderAllocation.objects.filter(line__product=product, line__order__status="shipping", batch__isnull=True).aggregate(n=Sum("quantity"))["n"] or 0
+    if row.quantity_on_hand + delta < tracked + allocated_opening:
         raise Conflict("Không giảm tồn đã có lô bằng form catalog; cần nghiệp vụ xuất kho.")
     return move_stock(product, actor, "Adjustment", on_hand=delta, reason="Điều chỉnh tồn chưa phân lô từ catalog")
 

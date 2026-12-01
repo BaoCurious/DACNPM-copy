@@ -16,6 +16,8 @@ import UserManagementTable from "./components/admin/UserManagementTable.jsx";
 
 import { SupplierManagement, ReceiptManagement, StockManagement, BatchManagement, SerialManagement, InventoryHistory, PricingManagement, PolicyManagement, PriceHistory, PriceAlerts } from "./pages/admin/Warehouse.jsx";
 
+import { StaffOrders, POS, Promotions, Coupons } from "./pages/admin/Sales.jsx";
+
 function ScopeGate({ scope, children }) {
   const { user, refreshSession } = useAuth();
   if (hasAdminScope(user, scope)) return children;
@@ -52,6 +54,10 @@ export default function AdminApp() {
     <Route path="price-policies" element={<ScopeGate scope="pricing.read"><PolicyManagement/></ScopeGate>}/>
     <Route path="price-history" element={<ScopeGate scope="pricing.read"><PriceHistory/></ScopeGate>}/>
     <Route path="price-alerts" element={<ScopeGate scope="pricing.read"><PriceAlerts/></ScopeGate>}/>
+    <Route path="orders" element={<ScopeGate scope="orders.manage"><StaffOrders/></ScopeGate>}/>
+    <Route path="pos" element={<ScopeGate scope="orders.manage"><POS/></ScopeGate>}/>
+    <Route path="promotions" element={<ScopeGate scope="promotions.manage"><Promotions/></ScopeGate>}/>
+    <Route path="coupons" element={<ScopeGate scope="promotions.manage"><Coupons/></ScopeGate>}/>
     <Route path="employees" element={<ScopeGate scope="roles.manage"><EmployeeManagement/></ScopeGate>}/>
     <Route path="users" element={<ScopeGate scope="roles.manage"><UserManagement/></ScopeGate>}/>
     <Route path="customers" element={<ScopeGate scope="accounts.read"><UserManagementTable customersOnly/></ScopeGate>}/>

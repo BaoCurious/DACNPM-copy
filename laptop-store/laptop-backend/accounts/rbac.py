@@ -17,6 +17,7 @@ SCOPES = {
     "inventory.write": ("rbac_inventory_write", "Quản lý kho"),
     "pricing.read": ("rbac_pricing_read", "Xem giá"),
     "pricing.write": ("rbac_pricing_write", "Quản lý giá"),
+    "promotions.manage": ("rbac_promotions_manage", "Quản lý khuyến mãi"),
     "orders.manage": ("rbac_orders_manage", "Xử lý đơn hàng (UC03)"),
 }
 

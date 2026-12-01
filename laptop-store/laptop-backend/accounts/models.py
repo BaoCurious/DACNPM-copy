@@ -351,3 +351,67 @@ class PriceAlert(models.Model):
     class Meta:
         db_table = "price_alerts"
         constraints = [models.CheckConstraint(condition=(models.Q(status="Open", resolution="", resolved_by__isnull=True, resolved_at__isnull=True) | models.Q(status="Resolved", resolution__in=["KeepPrice", "Clearance", "RestoreAuto"], resolved_by__isnull=False, resolved_at__isnull=False)), name="price_alert_resolution_valid")]
+
+
+class Promotion(models.Model):
+    name = models.CharField(max_length=200, unique=True)
+    starts_at = models.DateTimeField()
+    ends_at = models.DateTimeField()
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "promotions"
+        constraints = [models.CheckConstraint(condition=models.Q(ends_at__gt=models.F("starts_at")), name="promotion_period_valid")]
+
+
+class Coupon(models.Model):
+    promotion = models.ForeignKey(Promotion, on_delete=models.PROTECT)
+    code = models.CharField(max_length=40, unique=True)
+    kind = models.CharField(max_length=10, choices=[("percent", "%"), ("fixed", "VND")])
+    value = models.PositiveBigIntegerField()
+    min_total = models.PositiveBigIntegerField(default=0)
+    max_uses = models.PositiveIntegerField(default=0)  # zero = unlimited
+    per_user = models.PositiveIntegerField(default=1)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "coupons"
+        constraints = [models.CheckConstraint(condition=models.Q(value__gt=0) & (models.Q(kind="fixed") | models.Q(kind="percent", value__lte=100)), name="coupon_value_valid")]
+
+
+class OrderSale(models.Model):
+    order = models.OneToOneField(Order, on_delete=models.PROTECT, related_name="sale")
+    channel = models.CharField(max_length=10, choices=[("online", "Online"), ("pos", "Tại quầy")], default="online")
+    coupon = models.ForeignKey(Coupon, null=True, blank=True, on_delete=models.PROTECT)
+    coupon_code = models.CharField(max_length=40, blank=True, default="")
+    subtotal = models.PositiveBigIntegerField()
+    discount = models.PositiveBigIntegerField(default=0)
+    checkout_key = models.CharField(max_length=64, null=True, blank=True)
+    request_hash = models.CharField(max_length=64, blank=True, default="")
+    # Owner duplicates order.user solely for unique checkout identity; service assigns it.
+    owner = models.ForeignKey(User, on_delete=models.PROTECT)
+    class Meta:
+        db_table = "order_sales"
+        constraints = [models.UniqueConstraint(fields=["owner", "checkout_key"], name="sale_checkout_unique"), models.CheckConstraint(condition=models.Q(subtotal__gte=models.F("discount")), name="sale_discount_valid")]
+
+
+class OrderAllocation(models.Model):
+    line = models.ForeignKey(OrderItem, on_delete=models.PROTECT, related_name="allocations")
+    batch = models.ForeignKey(InventoryBatch, null=True, blank=True, on_delete=models.PROTECT)
+    serial = models.OneToOneField(ProductSerial, null=True, blank=True, on_delete=models.PROTECT)
+    quantity = models.PositiveIntegerField()
+    class Meta:
+        db_table = "order_allocations"
+        constraints = [models.CheckConstraint(condition=models.Q(quantity__gt=0) & (models.Q(serial__isnull=True) | models.Q(batch__isnull=False, quantity=1)), name="allocation_quantity_valid")]
+
+
+class PaymentLink(models.Model):
+    order = models.OneToOneField(Order, on_delete=models.PROTECT, related_name="payment_link")
+    order_code = models.PositiveBigIntegerField(unique=True)
+    attempted = models.BooleanField(default=False)
+    provider_id = models.CharField(max_length=100, blank=True, default="")
+    checkout_url = models.URLField(max_length=1000, blank=True, default="")
+    paid_at = models.DateTimeField(null=True, blank=True)
+    provider_status = models.CharField(max_length=30, blank=True, default="")
+    class Meta:
+        db_table = "payment_links"
