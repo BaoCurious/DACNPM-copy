@@ -43,12 +43,13 @@ export function createCartStore({ mode, epoch, isCurrent, storage, service, orde
       read(g);
       if (!guest.length) { set(g, { mergeError: "" }); return true; }
       const snapshot = JSON.stringify(guest);
-      await service.mergeGuestCart(guest, options);
+      const merged = await service.mergeGuestCart(guest, options);
       ensure(g);
       // Do not delete another tab's edits. Never automatically repeat an ambiguous merge.
       if (JSON.stringify(readGuest(storage)) !== snapshot) throw new Error("Giỏ tạm đã thay đổi trong lúc gộp. Kiểm tra giỏ tài khoản trước khi thử lại.");
       save(g, []);
-      set(g, { mergeError: "", notice: { type: "success", text: "Đã gộp giỏ tạm vào tài khoản." } });
+      const warnings = Array.isArray(merged?.warnings) ? merged.warnings.map(w => w?.message).filter(t => typeof t === "string") : [];
+      set(g, { mergeError: "", notice: { type: "success", text: ["Đã xử lý gộp giỏ tạm.", ...warnings].join(" ") } });
       return true;
     } catch (e) {
       set(g, { mergeError: `${message(e)} Giỏ tạm chưa được xóa. Hãy kiểm tra giỏ tài khoản trước khi gộp lại.` });
@@ -128,7 +129,10 @@ export function createCartStore({ mode, epoch, isCurrent, storage, service, orde
     ensure(g);
     if (state.guestCount || !canCheckout(state) || before !== cartFingerprint(state)) throw new Error("Giá hoặc sản phẩm trong giỏ đã thay đổi. Hãy kiểm tra lại rồi xác nhận.");
     let id;
-    try { id = await orders.createOrder(payload, options); }
+    try {
+      const expectedItems = state.items.map(i => ({ productId: i.product.id, quantity: i.quantity, unit_price: i.product.price }));
+      id = await orders.createOrder(payload, { ...options, expectedItems });
+    }
     catch (e) {
       if (current(g)) {
         // Without an idempotency contract, a timeout/5xx/malformed success may hide a committed order.

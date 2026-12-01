@@ -11,7 +11,7 @@ export async function getCart(options = {}) {
   return normalizeCart((await api.get(base, options)).data);
 }
 export async function mergeGuestCart(items, options = {}) {
-  await api.post(`${base}/merge`, { items: normalizeGuest(items) }, options);
+  return (await api.post(`${base}/merge`, { items: normalizeGuest(items) }, options)).data;
 }
 export async function addCartItem(id, quantity = 1, options = {}) {
   await api.post(`${base}/items`, { productId: sku(id), quantity: quantityOf(quantity) }, options);

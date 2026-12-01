@@ -1,7 +1,35 @@
 import { normalizeProduct } from "./normalizeProduct.js";
 
 export const fieldName = field => typeof field === "string" ? field : field?.name || field?.key || "";
-const labels = { brand: "Thương hiệu", category: "Danh mục", min_price: "Giá tối thiểu", max_price: "Giá tối đa", relevance: "Liên quan", price_asc: "Giá tăng dần", price_desc: "Giá giảm dần", name_asc: "Tên A–Z" };
+export const MULTI_FIELDS = ["brand", "category", "cpu", "ram_gb", "storage_gb", "gpu", "screen"];
+export const FILTER_FIELDS = [...MULTI_FIELDS, "min_price", "max_price"];
+export const SORT_VALUES = ["relevance", "price_asc", "price_desc", "name_asc", "name_desc", "newest"];
+export function readCatalogFilters(params) {
+  return Object.fromEntries(FILTER_FIELDS.flatMap(key => {
+    const values = [...new Set(params.getAll(key).filter(Boolean))];
+    return values.length ? [[key, MULTI_FIELDS.includes(key) ? values : values[0]]] : [];
+  }));
+}
+export function patchCatalogParams(params, patch) {
+  const next = new URLSearchParams(params);
+  for (const [key, value] of Object.entries(patch)) {
+    if (![...FILTER_FIELDS, "q", "sort"].includes(key)) continue;
+    next.delete(key);
+    for (const entry of Array.isArray(value) ? [...new Set(value)] : [value]) {
+      if (entry != null && entry !== "" && !(key === "sort" && entry === "relevance")) next.append(key, String(entry));
+    }
+  }
+  next.delete("page");
+  return next;
+}
+export function filterSelection(value, option, checked, multiple) {
+  const current = Array.isArray(value) ? value : value ? [value] : [];
+  return checked ? multiple ? [...new Set([...current, option])] : [option] : current.filter(v => v !== option);
+}
+export function initialVariantIndex(product) {
+  return product.variants.findIndex(v => variantId(v) === product.id);
+}
+const labels = { cpu: "CPU", ram_gb: "RAM", storage_gb: "Dung lượng lưu trữ", gpu: "GPU", screen: "Màn hình", name_desc: "Tên Z–A", newest: "Mới cập nhật", brand: "Thương hiệu", category: "Danh mục", min_price: "Giá tối thiểu", max_price: "Giá tối đa", relevance: "Liên quan", price_asc: "Giá tăng dần", price_desc: "Giá giảm dần", name_asc: "Tên A–Z" };
 export const fieldLabel = field => labels[fieldName(field)] || field?.label || fieldName(field).replaceAll("_", " ");
 export const sortLabel = option => labels[option.value] || option.label;
 export function normalizeOptions(values) {
@@ -17,9 +45,11 @@ export function buildProductParams({ query = "", filters = {}, sort = "relevance
   if (query.trim()) params.set("q", query.trim());
   if (sort !== "relevance") params.set("sort", sort);
   if (page > 1) params.set("page", String(page));
-  // Django A dùng request.query_params.get, một giá trị cho mỗi trường.
   for (const [key, value] of Object.entries(filters)) {
-    if (value !== "" && value != null && !["q", "sort", "page"].includes(key)) params.set(key, String(value));
+    if (!FILTER_FIELDS.includes(key)) continue;
+    for (const entry of Array.isArray(value) ? [...new Set(value)] : [value]) {
+      if (entry !== "" && entry != null) params.append(key, String(entry));
+    }
   }
   return params;
 }
@@ -39,7 +69,7 @@ export function normalizeProductList(response) {
 }
 export function validatePrice(min, max) {
   for (const value of [min, max]) {
-    if (value !== "" && (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))) return "Giá phải là số nguyên không âm hợp lệ.";
+    if (value !== "" && (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) > 999999999999)) return "Giá phải là số nguyên không âm hợp lệ.";
   }
   if (min !== "" && max !== "" && Number(min) > Number(max)) return "Giá tối thiểu không thể lớn hơn giá tối đa.";
   return "";
@@ -66,14 +96,14 @@ export function resolveVariant(product, variant) {
     price: variant.price ?? variant.selling_price ?? variant.current_price ?? (sameSku ? product.price : null),
     original_price: variant.original_price ?? variant.old_price ?? (sameSku ? product.originalPrice : null),
     available_quantity: variant.available_quantity ?? variant.stock ?? variant.quantity_on_hand ?? (sameSku ? product.stock : null),
-    images: ownImages ?? (ownImage ? [] : product.images),
+    images: ownImages ?? (ownImage || !sameSku ? [] : product.images),
     image_url: ownImage,
     specs: variant.specs ?? variant.attributes ?? variant.specifications ?? (sameSku ? product.specs : []),
     description: variant.description ?? product.description,
-    rating: product.rating,
-    review_count: product.reviewCount
+    rating: variant.rating ?? (sameSku ? product.rating : null),
+    review_count: variant.review_count ?? (sameSku ? product.reviewCount : null)
   });
 }
 export function canBuy(product) {
-  return Boolean(product && Number.isFinite(product.stock) && product.stock > 0 && Number.isFinite(product.price) && product.price >= 0);
+  return Boolean(product && Number.isSafeInteger(product.stock) && product.stock > 0 && Number.isFinite(product.price) && product.price >= 0);
 }

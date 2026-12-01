@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export default function SearchBar({ query }) {
   const navigate = useNavigate();
+  const location = useLocation();
   const input = useRef(null);
   const [value, setValue] = useState(query);
   const [open, setOpen] = useState(false);
@@ -27,7 +28,7 @@ export default function SearchBar({ query }) {
     }
     const q = value.trim();
     // Không phát request khi gõ từng ký tự; Enter/nút tìm kiếm theo DOCX.
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(["/search", "/laptops"].includes(location.pathname) ? location.search : "");
     params.delete("page");
     if (q) params.set("q", q); else params.delete("q");
     navigate(`${q ? "/search" : "/laptops"}${params.size ? `?${params}` : ""}`);
@@ -35,7 +36,7 @@ export default function SearchBar({ query }) {
   }
   return <form className={`header-search${open ? " is-open" : ""}`} role="search" onSubmit={submit}>
     <button className="search-icon search-submit" type="submit" aria-label="Tìm kiếm"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></button>
-    <input ref={input} type="search" placeholder="Bạn cần tìm gì?" aria-label="Tìm sản phẩm" value={value} onChange={e => setValue(e.target.value)} onFocus={() => setOpen(true)} />
+    <input ref={input} type="search" maxLength={200} placeholder="Bạn cần tìm gì?" aria-label="Tìm sản phẩm" value={value} onChange={e => setValue(e.target.value)} onFocus={() => setOpen(true)} />
     <kbd>Ctrl K</kbd>
   </form>;
 }

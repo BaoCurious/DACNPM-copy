@@ -19,7 +19,12 @@ export default function CartProvider({ children }) {
   const autoMerge = auth.source === "login";
   const store = useMemo(() => mode ? createCartStore({
     mode, epoch, autoMerge, isCurrent: () => session.read().epoch === epoch,
-    storage: { getItem: key => window.localStorage.getItem(key), setItem: (key, value) => window.localStorage.setItem(key, value) }, service, orders, errorMessage: getApiErrorMessage
+    storage: { getItem: key => window.localStorage.getItem(key), setItem: (key, value) => window.localStorage.setItem(key, value) }, service, orders, errorMessage: error => {
+      const path = error?.config?.url || "";
+      const data = error?.response?.data;
+      if (error?.response?.status === 404 && path.startsWith("/api/cart") && (!data || typeof data === "string")) return "API giỏ hàng không tìm thấy (404). Kiểm tra route backend /api/cart trước khi thử lại.";
+      return getApiErrorMessage(error);
+    }
   }) : null, [mode, epoch, autoMerge]);
   const state = useSyncExternalStore(store?.subscribe ?? emptySubscribe, store?.getSnapshot ?? idleSnapshot);
   useEffect(() => {

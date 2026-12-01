@@ -11,7 +11,8 @@ function imageUrl(src) {
 }
 function Image({ url, alt, className, eager }) {
   const [failed, setFailed] = useState(false);
-  return <img className={className} src={failed ? fallback : url} alt={alt} loading={eager ? "eager" : "lazy"} onError={() => setFailed(true)} />;
+  const [loaded, setLoaded] = useState(false);
+  return <img className={`${className || ""} product-img${loaded ? " is-loaded" : ""}`} src={failed ? fallback : url} alt={alt} loading={eager ? "eager" : "lazy"} decoding="async" onLoad={() => setLoaded(true)} onError={() => { if (!failed && url !== fallback) { setFailed(true); setLoaded(false); } else setLoaded(true); }} />;
 }
 export default function ProductImage({ src, ...props }) {
   const url = imageUrl(src);

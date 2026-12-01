@@ -1,14 +1,16 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import ProductImage from "../common/ProductImage.jsx";
 import formatCurrency from "../../utils/formatCurrency.js";
 import { canBuy } from "../../utils/catalog.js";
 
 export default function ProductCard({ product, addToCart, cartBusy, cartReady }) {
+  const location = useLocation();
+  const catalogPath = location.pathname === "/" ? "/laptops" : location.pathname + location.search;
   const url = `/laptops/${encodeURIComponent(product.id)}`;
   const known = Number.isFinite(product.stock);
   return <article className="product-card">
-    <Link to={url} className="product-image-wrap" aria-label={`Xem ${product.name}`}><ProductImage src={product.images[0]} alt={product.name}/></Link>
-    <Link to={url} className="product-name">{product.name}</Link>
+    <Link to={url} state={{ catalogPath }} className="product-image-wrap" aria-label={`Xem ${product.name}`}><ProductImage src={product.images[0]} alt={product.name}/></Link>
+    <Link to={url} state={{ catalogPath }} className="product-name">{product.name}</Link>
     <div className="product-card__body">
       {product.brand && <span className="product-brand">{product.brand}</span>}
       <div className="product-specs">{product.specs.slice(0, 3).map((spec, i) => <span key={i}>{spec}</span>)}</div>

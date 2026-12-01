@@ -29,7 +29,7 @@ export function normalizeProduct(raw) {
   const specs = Array.isArray(rawSpecs)
     ? rawSpecs.map((item) => typeof item === "string" ? item : [nameOf(item?.attribute || item), getValue(item || {}, ["value", "display_value"])].filter(Boolean).join(": "))
     : rawSpecs && typeof rawSpecs === "object"
-      ? Object.entries(rawSpecs).map(([key, value]) => `${key}: ${nameOf(value) || value}`).filter((item) => !item.endsWith(": "))
+      ? Object.entries(rawSpecs).filter(([, value]) => value != null && value !== "" && (typeof value === "string" || typeof value === "number" || nameOf(value))).map(([key, value]) => `${key}: ${nameOf(value) || value}`)
       : [];
   const priceValue = getValue(raw, ["price", "selling_price", "current_price"]);
   const oldPriceValue = getValue(raw, ["original_price", "old_price", "list_price"]);
@@ -45,8 +45,8 @@ export function normalizeProduct(raw) {
     name: String(name),
     brand: nameOf(getValue(raw, ["brand", "brand_name", "manufacturer"])),
     category: Array.isArray(categories) ? categories.map(nameOf).filter(Boolean) : [nameOf(categories)].filter(Boolean),
-    images,
-    specs,
+    images: [...new Set(images)],
+    specs: specs.filter(Boolean),
     price: Number.isFinite(Number(priceValue)) && priceValue !== undefined ? Number(priceValue) : null,
     originalPrice: Number.isFinite(Number(oldPriceValue)) && oldPriceValue !== undefined ? Number(oldPriceValue) : null,
     stock: Number.isFinite(Number(stockValue)) && stockValue !== undefined ? Number(stockValue) : null,

@@ -3,7 +3,10 @@ import { sku } from "../utils/cart.js";
 import { checkoutPayload, normalizeOrders, normalizeOrder, orderId } from "../utils/orders.js";
 const base = "/api/orders";
 export async function createOrder(fields, options = {}) {
-  const response = await api.post(base, checkoutPayload(fields), options);
+  const { expectedItems, ...requestOptions } = options;
+  const payload = checkoutPayload(fields);
+  if (expectedItems !== undefined) payload.expected_items = expectedItems;
+  const response = await api.post(base, payload, requestOptions);
   return orderId(response.data);
 }
 export async function getOrders({ page = 1, ...options } = {}) {

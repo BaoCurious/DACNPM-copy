@@ -36,7 +36,30 @@ export function productPayload(fields) {
   const stock = String(fields.stock ?? "").trim();
   if (!/^\d{1,12}$/.test(price)) throw new Error("Giá bán phải là số nguyên không âm, tối đa 12 chữ số.");
   if (!/^\d+$/.test(stock) || !Number.isSafeInteger(Number(stock)) || Number(stock) > 2147483647) throw new Error("Tồn kho phải là số nguyên từ 0 đến 2147483647.");
-  return { model: adminId(fields.model), sku: required(fields.sku, "SKU", 100), name: required(fields.name, "Tên biến thể", 200), price: Number(price), stock: Number(stock), is_active: active(fields.is_active) };
+  const details = {};
+  for (const [key, max] of [["cpu", 160], ["gpu", 160], ["screen", 120], ["os", 120]]) {
+    if (!(key in fields)) continue;
+    const value = String(fields[key] ?? "").trim();
+    if (value.length > max) throw new Error(`${key} tối đa ${max} ký tự.`);
+    details[key] = value;
+  }
+  for (const key of ["ram_gb", "storage_gb"]) {
+    if (!(key in fields)) continue;
+    const value = String(fields[key] ?? "").trim();
+    if (value && (!/^\d+$/.test(value) || Number(value) < 1 || Number(value) > 2147483647)) throw new Error(`${key} phải là số nguyên dương hợp lệ.`);
+    details[key] = value ? Number(value) : null;
+  }
+  if ("image_urls" in fields) {
+    const urls = [...new Set((Array.isArray(fields.image_urls) ? fields.image_urls : String(fields.image_urls ?? "").split(/\r?\n/)).map(v => String(v).trim()).filter(Boolean))];
+    if (urls.length > 12) throw new Error("Tối đa 12 URL ảnh.");
+    for (const value of urls) {
+      let url;
+      try { url = new URL(value); } catch { throw new Error("URL ảnh không hợp lệ."); }
+      if (!["http:", "https:"].includes(url.protocol) || value.length > 2000) throw new Error("URL ảnh phải là HTTP(S), tối đa 2000 ký tự.");
+    }
+    details.image_urls = urls;
+  }
+  return { ...details, model: adminId(fields.model), sku: required(fields.sku, "SKU", 100), name: required(fields.name, "Tên biến thể", 200), price: Number(price), stock: Number(stock), is_active: active(fields.is_active) };
 }
 export function employeePayload(fields) {
   const username = required(fields.username, "Tên đăng nhập", 150);

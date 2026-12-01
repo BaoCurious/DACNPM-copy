@@ -72,3 +72,7 @@
   .admin-app-root .admin-table th,.admin-app-root .admin-table td { padding:11px 10px; }
   .admin-app-root .admin-dialog { padding:16px; }
 }
+
+/* Đợt 6: optional technical fields; keep the AdminLayout grid untouched. */
+.admin-app-root .admin-form .admin-spec-fields { border: 1px solid #e8dfd5; padding: 12px; border-radius: 9px; }
+.admin-app-root .admin-form .admin-spec-fields legend { font-size: 12px; font-weight: 700; padding-inline: 5px; }

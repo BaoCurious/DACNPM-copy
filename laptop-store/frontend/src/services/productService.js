@@ -12,5 +12,7 @@ export async function getProducts(criteria = {}, { signal } = {}) {
 export async function getProductDetail(id, { signal } = {}) {
   const response = await api.get(`/api/products/${encodeURIComponent(String(id))}/`, { signal, skipAuth: true });
   const payload = response.data?.data ?? response.data;
-  return normalizeProduct(payload.product || payload);
+  const product = normalizeProduct(payload.product || payload);
+  if (product.id !== String(id)) throw new Error("Mã SKU trả về không khớp sản phẩm yêu cầu.");
+  return product;
 }

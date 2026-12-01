@@ -73,3 +73,62 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 @media (max-width: 365px) { .react-catalog .product-grid { grid-template-columns: minmax(0,1fr); } }
 @media (prefers-reduced-motion: reduce) { .customer-main *, .site-header * { scroll-behavior: auto; transition: none; } }
+
+/* Đợt 6: containment, touch targets, gallery and technical data. */
+.react-catalog .catalog-main, .react-catalog .catalog-toolbar > div,
+.react-catalog .sort-control, .react-catalog .filter-panel,
+.react-product-gallery, .react-gallery-main, .react-product-info { min-width: 0; }
+.react-catalog .filter-option, .react-catalog .filter-chip, .react-catalog .product-specs span { overflow-wrap: anywhere; }
+.react-catalog .filter-option small { font-size: 11px; flex-shrink: 0; color: #6d625b; }
+.react-catalog .filter-placeholder { font-size: 12px; line-height: 1.5; }
+.react-catalog .product-price-row { flex-wrap: wrap; gap: 8px; }
+.react-catalog .product-price-row > div { min-width: 0; }
+.react-catalog .sort-control select { max-width: 100%; }
+.react-catalog .price-range input { max-width: 100%; }
+.react-catalog .product-image-wrap, .react-gallery-main, .react-thumbnails button { background: #f5f2ee; }
+.product-img { opacity: .65; transition: opacity .18s; }
+.product-img.is-loaded { opacity: 1; }
+.react-spec-table { margin: 12px 0; border: 1px solid #e8dfd5; border-radius: 10px; overflow: hidden; }
+.react-spec-table > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 12px; padding: 12px; font-size: 14px; line-height: 1.5; }
+.react-spec-table > div:nth-child(odd) { background: #f7f2ed; }
+.react-spec-table dt { font-weight: 700; }
+.react-spec-table dd { margin: 0; overflow-wrap: anywhere; }
+.react-buy-quantity { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 16px 0; font-weight: 600; }
+.react-buy-quantity input { width: 100px; min-height: 44px; border: 1px solid #d8c9bd; border-radius: 8px; padding: 8px; font: inherit; }
+.react-detail-actions .text-link { align-self: center; }
+.react-cart-notice a { text-decoration: underline; }
+@media (max-width: 767px) {
+  .react-catalog .filter-panel.is-open { max-height: 85dvh; overscroll-behavior: contain; }
+  .react-catalog .price-range input, .react-catalog .price-range .button,
+  .react-catalog .filter-close, .react-catalog .mobile-filter-button,
+  .react-catalog .sort-control select, .react-catalog .add-cart-button { min-height: 44px; }
+  .react-catalog .add-cart-button { min-width: 44px; }
+  .react-detail-actions .button { width: 100%; }
+  .react-spec-table > div { font-size: 13px; gap: 8px; }
+}
+@media (max-width: 365px) {
+  .site-header { padding-inline: 10px; gap: 8px; }
+  .site-header .header-actions { gap: 6px; }
+  .site-header .brand { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .product-img { transition: none; } }
+/* Explicit width prevents the gallery aspect ratio + min-height from widening narrow screens. */
+.react-gallery-main { width: 100%; max-width: 100%; min-height: 0; }
+
+/* UC02 reviews: only approved content is rendered; forms remain within narrow layouts. */
+.react-reviews { margin-top: 36px; padding: clamp(14px,3vw,26px); border: 1px solid #e8dfd5; border-radius: 14px; background: #fff; min-width: 0; overflow-wrap: anywhere; }
+.react-reviews h2 { margin: 0 0 16px; }
+.review-summary { font-weight: 700; color: #854127; }
+.review-row { padding: 14px 0; border-bottom: 1px solid #e8dfd5; }
+.review-row small { display: block; color: #6d625b; margin-top: 4px; }
+.review-row p { white-space: pre-wrap; margin-bottom: 0; }
+.review-form { margin-top: 24px; }
+.review-form fieldset { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; min-width: 0; }
+.review-form label { font-weight: 600; }
+.review-form select, .review-form textarea { width: 100%; min-width: 0; border: 1px solid #d8c9bd; border-radius: 8px; background: #fff; padding: 10px; font: inherit; }
+.review-form textarea { resize: vertical; }
+.review-form .button { justify-self: start; }
+.review-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-block: 14px; }
+.review-success, .review-error { padding: 12px; border-radius: 8px; margin-top: 12px; }
+.review-success { background: #edf7ed; color: #205a30; }
+.review-error { background: #fff0ed; color: #8f2a21; }

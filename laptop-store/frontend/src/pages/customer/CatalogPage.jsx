@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import useProducts from "../../hooks/useProducts.js";
-import { fieldName, fieldLabel, normalizeOptions, validatePrice } from "../../utils/catalog.js";
+import { fieldName, fieldLabel, normalizeOptions, validatePrice, readCatalogFilters, patchCatalogParams, SORT_VALUES } from "../../utils/catalog.js";
 import formatCurrency from "../../utils/formatCurrency.js";
 import Breadcrumb from "../../components/customer/Breadcrumb.jsx";
 import FilterPanel from "../../components/product/FilterPanel.jsx";
@@ -13,30 +13,43 @@ import LoadingSkeleton from "../../components/common/LoadingSkeleton.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
 import ErrorMessage from "../../components/common/ErrorMessage.jsx";
 
-// Các tham số mà API Django hiện tại hỗ trợ. Không gửi tùy ý tham số URL.
-const knownFields = ["brand", "category", "min_price", "max_price"];
 export default function CatalogPage({ cart, search = false, home = false, children }) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const query = home ? "" : (params.get("q") || "").trim();
   const requestedSort = params.get("sort") || "relevance";
-  const sort = home || !["relevance", "price_asc", "price_desc", "name_asc"].includes(requestedSort) ? "relevance" : requestedSort;
-  const filters = home ? {} : Object.fromEntries(knownFields.filter(name => params.get(name)).map(name => [name, params.get(name)]));
+  const sort = home || !SORT_VALUES.includes(requestedSort) ? "relevance" : requestedSort;
+  const filters = home ? {} : readCatalogFilters(params);
   const priceError = validatePrice(filters.min_price || "", filters.max_price || "");
   const data = useProducts({ query, filters, sort, enabled: !priceError });
   const [filterOpen, setFilterOpen] = useState(false);
+  const filterButton = useRef(null);
   useEffect(() => {
     if (!filterOpen) return;
-    const close = event => { if (event.key === "Escape") setFilterOpen(false); };
+    const media = window.matchMedia("(max-width: 767px)");
+    const panel = document.getElementById("catalog-filters");
+    const trigger = filterButton.current;
+    const oldOverflow = document.body.style.overflow;
+    if (!media.matches) { setFilterOpen(false); return; }
+    document.body.style.overflow = "hidden";
+    panel?.querySelector(".filter-close")?.focus();
+    function close(event) {
+      if (event.key === "Escape") setFilterOpen(false);
+      if (event.key === "Tab" && panel) {
+        const controls = [...panel.querySelectorAll("button:not(:disabled), input:not(:disabled), select:not(:disabled)")].filter(el => el.getClientRects().length);
+        const first = controls[0], last = controls.at(-1);
+        if (first && last && ((event.shiftKey && document.activeElement === first) || (!event.shiftKey && document.activeElement === last))) {
+          event.preventDefault(); (event.shiftKey ? last : first).focus();
+        }
+      }
+    }
+    const resize = () => { if (!media.matches) setFilterOpen(false); };
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    media.addEventListener("change", resize);
+    return () => { document.body.style.overflow = oldOverflow; document.removeEventListener("keydown", close); media.removeEventListener("change", resize); if (media.matches) trigger?.focus(); };
   }, [filterOpen]);
   function change(patch) {
-    const next = new URLSearchParams(home ? "" : params);
-    for (const [key, value] of Object.entries(patch)) {
-      if (!value || (key === "sort" && value === "relevance")) next.delete(key); else next.set(key, value);
-    }
-    next.delete("page");
+    const next = patchCatalogParams(home ? "" : params, patch);
     if (home) navigate(`/laptops${next.size ? `?${next}` : ""}`);
     else setParams(next);
   }
@@ -45,7 +58,7 @@ export default function CatalogPage({ cart, search = false, home = false, childr
     else { const next = new URLSearchParams(); if (query) next.set("q", query); setParams(next); }
   }
   function chipLabel(name, value) {
-    if (name === "min_price" || name === "max_price") return `${fieldLabel(name)}: ${formatCurrency(Number(value))}`;
+    if (name === "min_price" || name === "max_price") return `${fieldLabel(name)}: ${validatePrice(value, "") ? value : formatCurrency(Number(value))}`;
     const field = data.filterFields.find(entry => fieldName(entry) === name) || name;
     const label = normalizeOptions(data.facets[name] || data.facets[`${name}s`]).find(option => option.value === value)?.label || value;
     return `${fieldLabel(field)}: ${label}`;
@@ -59,9 +72,9 @@ export default function CatalogPage({ cart, search = false, home = false, childr
       <div className="catalog-layout">
         {filterOpen && <button className="react-filter-backdrop" type="button" aria-label="Đóng bộ lọc" onClick={() => setFilterOpen(false)}/>}
         <FilterPanel fields={data.filterFields} facets={data.facets} filters={filters} onChange={change} onClear={clear} open={filterOpen} onClose={() => setFilterOpen(false)}/>
-        <div className="catalog-main">
-          <div className="catalog-toolbar"><div><button type="button" className="button button--outline mobile-filter-button" aria-expanded={filterOpen} onClick={() => setFilterOpen(true)}>Bộ lọc</button><span>{priceError ? "Khoảng giá không hợp lệ" : data.loading && !data.items.length ? "Đang tải dữ liệu" : data.error && !data.items.length ? "Không tải được dữ liệu" : data.count === null ? `${data.items.length} sản phẩm` : `${data.count} sản phẩm`}</span></div><SortSelect options={data.sortOptions} value={sort} onChange={value => change({ sort: value })}/></div>
-          <div className="active-filters">{Object.entries(filters).map(([name, value]) => <FilterChip key={name} label={chipLabel(name, value)} onRemove={() => change({ [name]: "" })}/>)}</div>
+        <div className="catalog-main" aria-busy={data.loading && !priceError}>
+          <div className="catalog-toolbar"><div><button type="button" className="button button--outline mobile-filter-button" ref={filterButton} aria-controls="catalog-filters" aria-expanded={filterOpen} onClick={() => setFilterOpen(true)}>Bộ lọc</button><span role="status" aria-live="polite">{priceError ? "Khoảng giá không hợp lệ" : data.loading && !data.items.length ? "Đang tải dữ liệu" : data.error && !data.items.length ? "Không tải được dữ liệu" : data.count === null ? `${data.items.length} sản phẩm` : `${data.count} sản phẩm`}</span></div><SortSelect options={data.sortOptions} value={sort} onChange={value => change({ sort: value })}/></div>
+          <div className="active-filters">{Object.entries(filters).flatMap(([name, values]) => (Array.isArray(values) ? values : [values]).map(value => <FilterChip key={`${name}:${value}`} label={chipLabel(name, value)} onRemove={() => change({ [name]: Array.isArray(values) ? values.filter(v => v !== value) : "" })}/>))}</div>
           {priceError ? <ErrorMessage title="Khoảng giá không hợp lệ" message={priceError}/> : <>
             {data.loading && !data.items.length && <LoadingSkeleton cards/>}
             {data.items.length > 0 && <ProductGrid products={data.items} {...cart}/>}

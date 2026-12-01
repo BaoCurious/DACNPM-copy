@@ -16,11 +16,11 @@ export function refreshAccess(epoch) {
 }
 
 api.interceptors.request.use(config => {
-  const current = session.read();
   if (config.skipAuth) {
     config.headers.delete("Authorization");
     return config;
   }
+  const current = session.read();
   if (config.authEpoch !== undefined && config.authEpoch !== current.epoch) throw new Error("Phiên đăng nhập đã thay đổi.");
   config.authEpoch = current.epoch;
   config.sentAccess = current.access;
