@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import useAuth from "../../hooks/useAuth.js";
 import SearchBar from "./SearchBar.jsx";
 
-export default function Header({ controller, cartCount, cartBusy }) {
+export default function Header({ openCart, cartCount, cartBusy }) {
   const auth = useAuth();
   const profile = auth.user;
   const accountUrl = auth.isAuthenticated ? "/profile" : "/login";
@@ -25,7 +25,7 @@ export default function Header({ controller, cartCount, cartBusy }) {
       <div className="header-actions">
         <SearchBar key={`${location.pathname}:${query}`} query={query} />
         <Link to={accountUrl} className={`icon-button account-button${profile ? " is-signed-in" : ""}`} aria-label={profile ? `Tài khoản ${profile.username || ""}` : "Tài khoản"}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></Link>
-        <button type="button" className="icon-button cart-button" aria-label={`Giỏ hàng, ${cartCount} sản phẩm`} disabled={!controller || cartBusy} onClick={() => controller?.openCart()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span className="cart-count">{cartCount}</span></button>
+        <button type="button" className="icon-button cart-button" aria-label={`Giỏ hàng, ${cartCount} sản phẩm`} disabled={cartBusy} onClick={openCart}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span className="cart-count">{cartCount}</span></button>
         <button type="button" className="mobile-menu-button" aria-label={menuOpen ? "Đóng menu" : "Mở menu"} aria-expanded={menuOpen} onClick={() => setMenuOpen(v => !v)}><span/><span/><span/></button>
       </div>
     </header>

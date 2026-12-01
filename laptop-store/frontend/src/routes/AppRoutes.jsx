@@ -9,6 +9,10 @@ import NotFound from "../pages/customer/NotFound.jsx";
 import Login from "../pages/customer/Login.jsx";
 import Register from "../pages/customer/Register.jsx";
 import Profile from "../pages/customer/Profile.jsx";
+import Cart from "../pages/customer/Cart.jsx";
+import Checkout from "../pages/customer/Checkout.jsx";
+import OrderHistory from "../pages/customer/OrderHistory.jsx";
+import OrderDetail from "../pages/customer/OrderDetail.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
 import PermissionRoute from "./PermissionRoute.jsx";
 import { STAFF_ROLES } from "../utils/permissions.js";
@@ -26,8 +30,12 @@ export default function AppRoutes() {
       <Route path="laptops/:id" element={<ProductDetail/>}/>
       <Route path="login" element={<Login/>}/>
       <Route path="register" element={<Register/>}/>
+      <Route path="cart" element={<Cart/>}/>
       <Route element={<ProtectedRoute/>}>
         <Route path="profile" element={<Profile/>}/>
+        <Route path="checkout" element={<Checkout/>}/>
+        <Route path="orders" element={<OrderHistory/>}/>
+        <Route path="orders/:id" element={<OrderDetail/>}/>
       </Route>
       <Route path="*" element={<NotFound/>}/>
     </Route>

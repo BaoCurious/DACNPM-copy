@@ -21,39 +21,5 @@
   </head>
   <body>
     <div id="root"></div>
-    <!-- Chỉ giữ các modal/drawer chưa chuyển đổi ở đợt 2. -->
-    <template id="legacy-panels-template">
-    <div class="overlay" id="overlay" hidden></div>
-    <aside class="cart-drawer" id="cart-drawer" aria-label="Giỏ hàng" aria-hidden="true">
-      <div class="drawer-header"><div><span class="section-kicker">GIỎ HÀNG</span><h2>Sản phẩm đã chọn <span id="drawer-cart-count">(0)</span></h2></div><button class="close-button" data-close-drawer aria-label="Đóng giỏ hàng">×</button></div>
-      <div class="cart-loading catalog-state" id="cart-loading" hidden><span class="loading-spinner"></span><span>Đang tải giỏ hàng…</span></div>
-      <div class="cart-items" id="cart-items"></div>
-      <div class="cart-error" id="cart-error" role="alert" hidden><p id="cart-error-message"></p><button class="button button--outline" id="retry-cart">Thử tải lại giỏ hàng</button></div>
-      <div class="cart-empty" id="cart-empty"><span>-</span><strong>Giỏ hàng trống</strong><p>Thêm sản phẩm để tiếp tục.</p><button class="button button--primary" data-close-drawer>Tiếp tục xem laptop</button></div>
-      <div class="cart-summary" id="cart-summary" hidden><div class="cart-total"><span>Tạm tính</span><strong id="cart-total"></strong></div><p>Thành tiền được tính theo dữ liệu máy chủ.</p><button class="button button--outline clear-cart-button" id="clear-cart-button">Xóa toàn bộ giỏ</button><button class="button button--primary checkout-button" id="checkout-button">Tiến hành đặt hàng <span>→</span></button></div>
-    </aside>
-
-    <section class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
-      <button class="close-button modal-close" data-close-checkout aria-label="Đóng đặt hàng">×</button>
-      <div class="account-heading"><span class="section-kicker">THÔNG TIN GIAO HÀNG</span><h2 id="checkout-title">Đặt hàng COD</h2><p>Kiểm tra kỹ thông tin trước khi gửi đơn.</p></div>
-      <form class="checkout-form" id="checkout-form">
-        <label for="receiver-name">Họ tên người nhận</label><input id="receiver-name" name="receiver_name" autocomplete="name" required />
-        <label for="receiver-phone">Số điện thoại</label><input id="receiver-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required />
-        <label for="receiver-address">Địa chỉ nhận hàng</label><textarea id="receiver-address" name="address" rows="3" required></textarea>
-        <label for="order-note">Ghi chú (không bắt buộc)</label><textarea id="order-note" name="note" rows="2"></textarea>
-        <div class="payment-method"><strong>Phương thức thanh toán</strong><span>Thanh toán khi nhận hàng (COD)</span></div>
-        <p class="form-message" id="checkout-message" aria-live="polite"></p>
-        <button class="button button--primary" type="submit">Xác nhận đặt hàng <span>→</span></button>
-      </form>
-    </section>
-
-    <section class="orders-modal" id="orders-modal" role="dialog" aria-modal="true" aria-labelledby="orders-title" hidden>
-      <button class="close-button modal-close" data-close-orders aria-label="Đóng lịch sử đơn hàng">×</button>
-      <div class="account-heading"><span class="section-kicker">TÀI KHOẢN</span><h2 id="orders-title">Lịch sử đơn hàng</h2></div>
-      <div id="orders-content" aria-live="polite"></div>
-    </section>
-
-    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
-    </template>
   </body>
 </html>
