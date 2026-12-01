@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import CustomerLayout from "../layouts/CustomerLayout.jsx";
 import Home from "../pages/customer/Home.jsx";
@@ -14,12 +13,7 @@ import Checkout from "../pages/customer/Checkout.jsx";
 import OrderHistory from "../pages/customer/OrderHistory.jsx";
 import OrderDetail from "../pages/customer/OrderDetail.jsx";
 import ProtectedRoute from "./ProtectedRoute.jsx";
-import PermissionRoute from "./PermissionRoute.jsx";
-import { STAFF_ROLES } from "../utils/permissions.js";
-function LegacyAdminRedirect() {
-  useEffect(() => { window.location.replace("/admin.html"); }, []);
-  return <p role="status">Đang mở trang quản trị…</p>;
-}
+import AdminApp from "../AdminApp.jsx";
 export default function AppRoutes() {
   return <Routes>
     <Route element={<CustomerLayout/>}>
@@ -39,6 +33,7 @@ export default function AppRoutes() {
       </Route>
       <Route path="*" element={<NotFound/>}/>
     </Route>
-    <Route path="/admin" element={<PermissionRoute roles={STAFF_ROLES}><LegacyAdminRedirect/></PermissionRoute>}/>
+    <Route path="/admin/*" element={<AdminApp/>}/>
+    <Route path="/admin.html" element={<Navigate to="/admin" replace/>}/>
   </Routes>;
 }

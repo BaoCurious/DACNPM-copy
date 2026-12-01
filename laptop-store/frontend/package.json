@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test tests/catalog.test.js tests/auth-session.test.js tests/auth-api.test.js tests/cart.test.js tests/order-api.test.js"
+    "test": "node --test tests/catalog.test.js tests/auth-session.test.js tests/auth-api.test.js tests/cart.test.js tests/order-api.test.js tests/admin.test.js tests/admin-api.test.js"
   },
   "dependencies": {
     "react": "^19.1.0",
