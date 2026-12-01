@@ -5,6 +5,9 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 from rest_framework.routers import DefaultRouter
+from .management_views import AdminRoleDetailView, PermissionListView
+from .catalog_admin import AttributeViewSet, AttributeOptionViewSet, AttributeValueViewSet, AdminReviewViewSet
+from .image_upload import ImageUploadView
 
 from .views import (
     RegisterView,
@@ -24,6 +27,10 @@ router.register("brands", BrandViewSet, basename="brand")
 router.register("categories", CategoryViewSet, basename="category")
 router.register("product-models", ProductModelViewSet, basename="product-model")
 router.register("products", ProductViewSet, basename="product")
+router.register("attributes", AttributeViewSet, basename="attribute")
+router.register("attribute-options", AttributeOptionViewSet, basename="attribute-option")
+router.register("attribute-values", AttributeValueViewSet, basename="attribute-value")
+router.register("reviews", AdminReviewViewSet, basename="admin-review")
 
 urlpatterns = [
     # Đăng ký và đăng nhập
@@ -58,6 +65,9 @@ urlpatterns = [
     path("admin/users/", AdminUserView.as_view(), name="admin_users"),
     path("admin/users/<int:user_id>/", AdminUserDetailView.as_view(), name="admin_user_detail"),
     path("admin/roles/", AdminRoleView.as_view(), name="admin_roles"),
+    path("admin/roles/<int:role_id>/", AdminRoleDetailView.as_view(), name="admin_role_detail"),
+    path("admin/permissions/", PermissionListView.as_view(), name="admin_permissions"),
+    path("admin/images/upload/", ImageUploadView.as_view(), name="admin_image_upload"),
     path("admin/dashboard/", AdminDashboardView.as_view(), name="admin_dashboard"),
 ]
 

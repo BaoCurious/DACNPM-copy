@@ -7,5 +7,5 @@ export default function AdminLayout() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const title = ADMIN_PAGES.find(page => page.path === pathname.replace(/\/$/, ""))?.title || "Quản trị";
-  return <div className="admin-app-root"><Sidebar role={user?.role}/><main className="admin-main"><AdminHeader title={title}/><Outlet/></main></div>;
+  return <div className="admin-app-root"><Sidebar user={user}/><main className="admin-main"><AdminHeader title={title}/><Outlet/></main></div>;
 }

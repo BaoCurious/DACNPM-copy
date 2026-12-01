@@ -1,4 +1,5 @@
 from django.db import models
+from uuid import uuid4
 from django.contrib.auth.models import User
 
 
@@ -10,9 +11,18 @@ class Brand(models.Model):
         return self.name
 
 
+def category_slug():
+    return uuid4().hex
+
+
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
     is_active = models.BooleanField(default=True)
+    slug = models.SlugField(max_length=120, unique=True, default=category_slug)
+    parent = models.ForeignKey("self", null=True, blank=True, on_delete=models.PROTECT, related_name="children")
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=~models.Q(parent=models.F("id")), name="category_not_own_parent")]
 
     def __str__(self):
         return self.name
@@ -50,6 +60,17 @@ class Product(models.Model):
     image_urls = models.JSONField(default=list, blank=True)
     is_active = models.BooleanField(default=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        permissions = [
+            ("rbac_dashboard_read", "Xem dashboard"),
+            ("rbac_catalog_read", "Xem danh mục sản phẩm"),
+            ("rbac_catalog_write", "Quản lý danh mục sản phẩm"),
+            ("rbac_reviews_manage", "Quản lý đánh giá"),
+            ("rbac_accounts_read", "Xem khách hàng"),
+            ("rbac_accounts_write", "Cập nhật khách hàng"),
+            ("rbac_orders_manage", "Xử lý đơn hàng (UC03)"),
+        ]
 
     def __str__(self):
         return self.name
@@ -145,3 +166,43 @@ class ProductReview(models.Model):
             models.CheckConstraint(condition=models.Q(rating__gte=1, rating__lte=5), name="review_rating_range"),
         ]
         indexes = [models.Index(fields=["product", "status", "-created_at"], name="review_product_status_idx")]
+
+
+class Attribute(models.Model):
+    class Kind(models.TextChoices):
+        TEXT = "text", "Nhập tự do"
+        OPTION = "option", "Chọn tùy chọn"
+
+    name = models.CharField(max_length=100, unique=True)
+    kind = models.CharField(max_length=8, choices=Kind.choices, default=Kind.TEXT)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "attributes"
+
+
+class AttributeOption(models.Model):
+    attribute = models.ForeignKey(Attribute, on_delete=models.PROTECT, related_name="options")
+    value = models.CharField(max_length=200)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        db_table = "attribute_options"
+        constraints = [
+            models.UniqueConstraint(fields=["attribute", "value"], name="attribute_option_unique"),
+            models.UniqueConstraint(fields=["id", "attribute"], name="attribute_option_id_attr_unique"),
+        ]
+
+
+class ProductAttributeValue(models.Model):
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="attribute_values")
+    attribute = models.ForeignKey(Attribute, on_delete=models.PROTECT, related_name="product_values")
+    option = models.ForeignKey(AttributeOption, null=True, blank=True, on_delete=models.PROTECT, related_name="product_values")
+    text_value = models.CharField(max_length=200, blank=True, default="")
+
+    class Meta:
+        db_table = "product_attribute_values"
+        constraints = [
+            models.UniqueConstraint(fields=["product", "attribute"], name="product_attribute_unique"),
+            models.CheckConstraint(condition=(models.Q(option__isnull=False, text_value="") | (models.Q(option__isnull=True) & ~models.Q(text_value=""))), name="attribute_value_one_kind"),
+        ]

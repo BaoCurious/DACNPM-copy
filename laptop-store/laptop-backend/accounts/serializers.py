@@ -1,6 +1,7 @@
 
 from django.contrib.auth.models import Group, User
 from django.db import transaction
+from decimal import Decimal
 from rest_framework import serializers
 from .models import Brand, Category, ProductModel, Product
 
@@ -45,9 +46,21 @@ class BrandSerializer(serializers.ModelSerializer):
 
 
 class CategorySerializer(serializers.ModelSerializer):
+    parent_name = serializers.CharField(source="parent.name", read_only=True, allow_null=True)
+
+    def validate_parent(self, parent):
+        seen = set()
+        node = parent
+        while node is not None:
+            if node.pk in seen or (self.instance and node.pk == self.instance.pk):
+                raise serializers.ValidationError("Danh mục cha tạo chu trình.")
+            seen.add(node.pk)
+            node = node.parent
+        return parent
+
     class Meta:
         model = Category
-        fields = ["id", "name", "is_active"]
+        fields = ["id", "name", "is_active", "slug", "parent", "parent_name"]
 
 
 class ProductModelSerializer(serializers.ModelSerializer):
@@ -66,6 +79,7 @@ class ProductModelSerializer(serializers.ModelSerializer):
 
 class ProductSerializer(serializers.ModelSerializer):
     model_name = serializers.CharField(source="model.name", read_only=True)
+    price = serializers.DecimalField(max_digits=12, decimal_places=0, min_value=Decimal("0"))
     ram_gb = serializers.IntegerField(min_value=1, max_value=2147483647, allow_null=True, required=False)
     storage_gb = serializers.IntegerField(min_value=1, max_value=2147483647, allow_null=True, required=False)
     image_urls = serializers.ListField(child=serializers.URLField(max_length=2000), max_length=12, required=False)

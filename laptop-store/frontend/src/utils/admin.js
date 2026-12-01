@@ -1,13 +1,30 @@
 import { ROLE, STAFF_ROLES } from "./permissions.js";
 export const ADMIN_PAGES = Object.freeze([
-  { path: "/admin", title: "Dashboard", icon: "◫", roles: STAFF_ROLES },
-  { path: "/admin/models", title: "Mẫu sản phẩm", icon: "▦", roles: STAFF_ROLES },
-  { path: "/admin/products", title: "Biến thể sản phẩm", icon: "▤", roles: STAFF_ROLES },
-  { path: "/admin/employees", title: "Nhân viên", icon: "♙", roles: [ROLE.ADMIN] },
-  { path: "/admin/users", title: "Tài khoản", icon: "♟", roles: [ROLE.ADMIN] },
-  { path: "/admin/roles", title: "Vai trò", icon: "◎", roles: [ROLE.ADMIN] }
+  { path: "/admin", title: "Dashboard", icon: "◫", scope: "dashboard.read" },
+  { path: "/admin/models", title: "Mẫu sản phẩm", icon: "▦", scope: "catalog.read" },
+  { path: "/admin/products", title: "Biến thể sản phẩm", icon: "▤", scope: "catalog.read" },
+  { path: "/admin/brands", title: "Thương hiệu", icon: "◈", scope: "catalog.read" },
+  { path: "/admin/categories", title: "Danh mục", icon: "▥", scope: "catalog.read" },
+  { path: "/admin/attributes", title: "Thuộc tính", icon: "≡", scope: "catalog.read" },
+  { path: "/admin/attribute-options", title: "Tùy chọn thuộc tính", icon: "☷", scope: "catalog.read" },
+  { path: "/admin/attribute-values", title: "Cấu hình theo SKU", icon: "⚙", scope: "catalog.read" },
+  { path: "/admin/reviews", title: "Đánh giá", icon: "☆", scope: "reviews.manage" },
+  { path: "/admin/employees", title: "Nhân viên", icon: "♙", scope: "roles.manage" },
+  { path: "/admin/users", title: "Tài khoản", icon: "♟", scope: "roles.manage" },
+  { path: "/admin/customers", title: "Khách hàng", icon: "♧", scope: "accounts.read" },
+  { path: "/admin/roles", title: "Vai trò & quyền", icon: "◎", scope: "roles.manage" }
 ]);
-export const visibleAdminPages = role => ADMIN_PAGES.filter(p => p.roles.includes(role));
+export function hasAdminScope(user, scope) {
+  if (!user || !STAFF_ROLES.includes(user.role)) return false;
+  if (user.role === ROLE.ADMIN) return true;
+  if (scope === "roles.manage") return false;
+  const scopes = Array.isArray(user.permissions) ? user.permissions : [];
+  return scopes.includes(scope) || (scope === "catalog.read" && scopes.includes("catalog.write")) || (scope === "accounts.read" && scopes.includes("accounts.write"));
+}
+export const visibleAdminPages = user => ADMIN_PAGES.filter(p => hasAdminScope(user, p.scope));
+export const isStaffRoleName = name => name === ROLE.EMPLOYEE || (typeof name === "string" && name.startsWith("Staff: "));
+export const assignedRoleNames = fields => Object.keys(fields).filter(k => k.startsWith("role:") && fields[k] === "on").map(k => k.slice(5));
+export const selectedScopes = fields => Object.keys(fields).filter(k => k.startsWith("scope:") && fields[k] === "on").map(k => k.slice(6));
 export function adminId(value) {
   if (!/^[1-9]\d*$/.test(String(value)) || !Number.isSafeInteger(Number(value))) throw new Error("ID quản trị không hợp lệ.");
   return Number(value);
@@ -68,7 +85,7 @@ export function employeePayload(fields) {
   if (password.length < 8) throw new Error("Mật khẩu phải có ít nhất 8 ký tự.");
   return { username, email: String(fields.email ?? "").trim(), first_name: String(fields.first_name ?? "").trim(), last_name: String(fields.last_name ?? "").trim(), password, role: ROLE.EMPLOYEE };
 }
-export const isEmployeeRow = row => row.is_superuser === true || (Array.isArray(row.roles) && row.roles.includes(ROLE.EMPLOYEE));
+export const isEmployeeRow = row => row.is_superuser === true || (Array.isArray(row.roles) && row.roles.some(isStaffRoleName));
 export const canToggleUser = row => row.is_superuser === false;
 export function adminPrice(value) {
   if (value === null || value === undefined || value === "" || !Number.isFinite(Number(value))) return "—";

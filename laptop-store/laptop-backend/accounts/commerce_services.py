@@ -6,6 +6,7 @@ from django.utils import timezone
 from rest_framework.exceptions import APIException, NotFound, PermissionDenied, ValidationError
 from .models import CartItem, Order, OrderItem, Product, ProductReview
 from .catalog_views import product_data
+from .rbac import has_scope
 from .commerce_serializers import MAX_CART_LINES, MAX_TOTAL
 
 
@@ -166,8 +167,8 @@ def create_order(user, fields):
 def cancel_order_and_restock(actor, order_id):
     # Internal service for UC03, not a customer endpoint.
     lock_user(actor)
-    if not (actor.is_superuser or actor.groups.filter(name="Employee").exists()):
-        raise PermissionDenied("Chỉ nhân viên hoặc Admin được hủy đơn.")
+    if not has_scope(actor, "orders.manage"):
+        raise PermissionDenied("Tài khoản không có quyền xử lý đơn hàng.")
     order = Order.objects.select_for_update().filter(pk=order_id).first()
     if not order:
         raise NotFound("Không tìm thấy đơn hàng.")

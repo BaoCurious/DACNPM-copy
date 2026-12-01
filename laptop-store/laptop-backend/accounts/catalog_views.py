@@ -27,7 +27,7 @@ SORTS = {
 
 
 def visible_products():
-    return Product.objects.select_related("model__brand", "model__category").filter(
+    return Product.objects.select_related("model__brand", "model__category").prefetch_related("attribute_values__attribute", "attribute_values__option").filter(
         is_active=True, model__is_active=True, model__brand__is_active=True,
         model__category__is_active=True,
     )
@@ -53,6 +53,12 @@ def product_data(product):
         ("Dung lượng lưu trữ", f"{product.storage_gb} GB" if product.storage_gb else ""),
         ("GPU", product.gpu), ("Màn hình", product.screen), ("Hệ điều hành", product.os),
     ] if value}
+    for entry in product.attribute_values.all():
+        if entry.attribute.is_active and (not entry.option_id or entry.option.is_active):
+            label = entry.attribute.name
+            if label in specs:
+                label = f"Thuộc tính: {label}"
+            specs[label] = entry.option.value if entry.option_id else entry.text_value
     return {
         "id": product.sku, "name": product.name, "model_name": model.name,
         "brand": model.brand.name, "category": [model.category.name],

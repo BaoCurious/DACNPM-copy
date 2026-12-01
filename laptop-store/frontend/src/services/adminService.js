@@ -32,7 +32,7 @@ export async function getProductManagement(options) {
   return { models, rows };
 }
 export const saveModel = (fields, id, options) => save("product-models", modelPayload(fields), id, options);
-export const saveProduct = (fields, id, options) => save("products", productPayload(fields), id, options);
+export const saveProduct = (fields, id, options) => save("products", { ...productPayload(fields), ...(id !== undefined && fields.expected_updated_at ? { expected_updated_at: fields.expected_updated_at } : {}) }, id, options);
 export const stopModel = (id, options) => save("product-models", { is_active: false }, adminId(id), options);
 export const stopProduct = (id, options) => save("products", { is_active: false }, adminId(id), options);
 export const createEmployee = (fields, options) => save("users", employeePayload(fields), undefined, options);
@@ -40,3 +40,22 @@ export const setUserActive = (id, active, options) => {
   if (typeof active !== "boolean") throw new Error("Trạng thái tài khoản không hợp lệ.");
   return save("users", { is_active: active }, adminId(id), options);
 };
+
+// UC04/UC07 endpoints return real server data, use the shared authenticated client.
+export const getAttributes = options => list("attributes", options);
+export const getAttributeOptions = options => list("attribute-options", options);
+export const getAttributeValues = options => list("attribute-values", options);
+export const getReviews = options => list("reviews", options);
+export const getPermissions = options => list("permissions", options);
+export const saveAdminResource = (resource, fields, id, options) => save(resource, fields, id, options);
+export const deleteAdminResource = (resource, id, options) => api.delete(path(resource, adminId(id)), options);
+export const updateUser = (id, fields, options) => save("users", fields, adminId(id), options);
+export const createCustomer = (fields, options) => save("users", { ...employeePayload(fields), role: "Customer" }, undefined, options);
+export async function uploadProductImage(file, options = {}) {
+  if (!file || file.size <= 0 || file.size > 5 * 1024 * 1024) throw new Error("Chọn ảnh tối đa 5 MB.");
+  const data = new FormData();
+  data.append("image", file);
+  const result = (await api.post(path("images/upload"), data, { ...options, timeout: 40000 })).data;
+  if (typeof result?.secure_url !== "string" || !result.secure_url.startsWith("https://res.cloudinary.com/")) throw new Error("Máy chủ không trả URL Cloudinary hợp lệ.");
+  return result.secure_url;
+}

@@ -3,10 +3,12 @@ import assert from "node:assert/strict";
 import { visibleAdminPages, adminId, modelPayload, productPayload, employeePayload, isEmployeeRow, canToggleUser, adminPrice } from "../src/utils/admin.js";
 const model = { name:" Aspire 5 ", brand:"2", category:"3", description:" Info ", image_url:"https://example.com/a.jpg", is_active:"false" };
 const product = { model:"1", sku:"SKU-A-001", name:"RAM 16GB", price:"19990000", stock:"5", is_active:"true" };
-test("Admin sees six pages; Employee sees only three; other roles denied", () => {
-  assert.equal(visibleAdminPages("Admin").length,6);
-  assert.deepEqual(visibleAdminPages("Employee").map(x=>x.path),["/admin","/admin/models","/admin/products"]);
-  for(const role of ["Customer","Unassigned",undefined,"admin"]) assert.equal(visibleAdminPages(role).length,0);
+test("Admin sees all pages; legacy Employee keeps catalog and reviews; customers denied", () => {
+  assert.equal(visibleAdminPages({role:"Admin"}).length,13);
+  const employee={role:"Employee",permissions:["dashboard.read","catalog.read","catalog.write","reviews.manage","orders.manage"]};
+  assert.equal(visibleAdminPages(employee).length,9);
+  assert.equal(visibleAdminPages({role:"Employee"}).length,0);
+  for(const role of ["Customer","Unassigned",undefined,"admin"]) assert.equal(visibleAdminPages({role,permissions:["catalog.write"]}).length,0);
 });
 test("admin IDs are numeric database IDs, not public string SKU",()=>{
   assert.equal(adminId("42"),42); for(const id of [0,"SKU-A",null,"1/2",1.5,"9007199254740993"]) assert.throws(()=>adminId(id));
